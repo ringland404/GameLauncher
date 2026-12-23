@@ -14,12 +14,13 @@ namespace GameLauncher.Library;
 /// </summary>
 public static class Stores
 {
-    public static readonly GameSource[] All = [GameSource.Steam, GameSource.Epic, GameSource.Gog, GameSource.Xbox, GameSource.Ubisoft];
+    public static readonly GameSource[] All = [GameSource.Steam, GameSource.Epic, GameSource.Gog, GameSource.Xbox, GameSource.Ubisoft, GameSource.BattleNet];
 
     public static string NameOf(GameSource store) => store switch
     {
         GameSource.Epic => "Epic Games",
         GameSource.Gog => "GOG",
+        GameSource.BattleNet => "Battle.net",
         _ => store.ToString(),
     };
 
@@ -32,6 +33,7 @@ public static class Stores
         GameSource.Gog => Gog(),
         GameSource.Xbox => Xbox(DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady).Select(d => d.Name)),
         GameSource.Ubisoft => Ubisoft(),
+        GameSource.BattleNet => BattleNet.Find(),
         _ => null,
     };
 

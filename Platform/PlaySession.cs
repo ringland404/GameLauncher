@@ -17,6 +17,7 @@ public sealed class PlaySession
 
     private static readonly long LongRun = TimeSpan.FromMinutes(1).Ticks;
 
+    private readonly string? _program;
     private readonly HashSet<int> _alreadyOpen;
     private long _firstSeen = -1, _lastSeen;
     private bool _open;
@@ -30,9 +31,11 @@ public sealed class PlaySession
     public event Action? LongRunEnded;
 
     /// <summary>Call before starting the game, so programs that were open already aren't mistaken for it.</summary>
-    public PlaySession(Game game)
+    /// <param name="program">What is started instead of the game, such as a mod manager. The game counts as open while it is.</param>
+    public PlaySession(Game game, string? program = null)
     {
         Game = game;
+        _program = program;
         _alreadyOpen = [.. Find().Select(p => p.Id)];
     }
 
@@ -65,7 +68,7 @@ public sealed class PlaySession
 
     private IEnumerable<(int Id, string Path)> Find()
     {
-        var folder = Game.Folder is null ? null : Path.TrimEndingDirectorySeparator(Game.Folder) + Path.DirectorySeparatorChar;
+        var folder = Game.Folder is null || Game.Rom is not null ? null : Path.TrimEndingDirectorySeparator(Game.Folder) + Path.DirectorySeparatorChar;
         // Windows can run Xbox games from its own locked folder, under their package name.
         var package = Game.Source == GameSource.Xbox ? $@"\WindowsApps\{Game.Id["xbox:".Length..]}_" : null;
         foreach (var process in Process.GetProcesses())
@@ -74,6 +77,7 @@ public sealed class PlaySession
             {
                 if (PathOf(process.Id) is not { } path) continue;
                 var isGame = string.Equals(path, Game.ExePath, StringComparison.OrdinalIgnoreCase)
+                             || string.Equals(path, _program, StringComparison.OrdinalIgnoreCase)
                              || (((folder is not null && path.StartsWith(folder, StringComparison.OrdinalIgnoreCase))
                                   || (package is not null && path.Contains(package, StringComparison.OrdinalIgnoreCase)))
                                  && !ExePicker.IsNotAGame(Path.GetFileName(path)));
@@ -101,7 +105,7 @@ public sealed class PlaySession
         wait.Unregister(null);
     }
 
-    private static string? PathOf(int processId)
+    public static string? PathOf(int processId)
     {
         const uint queryLimitedInformation = 0x1000;
         var handle = OpenProcess(queryLimitedInformation, false, processId);

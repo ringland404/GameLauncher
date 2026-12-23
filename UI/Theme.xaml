@@ -155,6 +155,65 @@
         </Setter>
     </Style>
 
+    <!-- Text boxes in dialogs, and the labels above them -->
+    <Style x:Key="FieldBox" TargetType="TextBox" BasedOn="{StaticResource InputBox}">
+        <Setter Property="Background" Value="{DynamicResource Field}"/>
+        <Setter Property="Height" Value="40"/>
+        <Setter Property="Padding" Value="10,0"/>
+    </Style>
+    <Style x:Key="FieldLabel" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,14,0,6"/>
+        <Setter Property="FontFamily" Value="{StaticResource Body}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Foreground" Value="{DynamicResource MutedText}"/>
+    </Style>
+
+    <!-- Picks a color from the rainbow -->
+    <Style x:Key="HueSlider" TargetType="Slider">
+        <Setter Property="Height" Value="28"/>
+        <Setter Property="IsMoveToPointEnabled" Value="True"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Slider">
+                    <Grid Background="Transparent">
+                        <Border Height="8" CornerRadius="4" Margin="4,0" Opacity="0.8">
+                            <Border.Background>
+                                <LinearGradientBrush EndPoint="1,0">
+                                    <GradientStop Color="#FF2626" Offset="0"/>
+                                    <GradientStop Color="#FFFF26" Offset="0.1667"/>
+                                    <GradientStop Color="#26FF26" Offset="0.3333"/>
+                                    <GradientStop Color="#26FFFF" Offset="0.5"/>
+                                    <GradientStop Color="#2626FF" Offset="0.6667"/>
+                                    <GradientStop Color="#FF26FF" Offset="0.8333"/>
+                                    <GradientStop Color="#FF2626" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                        <Track x:Name="PART_Track">
+                            <Track.DecreaseRepeatButton><RepeatButton Style="{DynamicResource ScrollPart}" Command="Slider.DecreaseLarge"/></Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton><RepeatButton Style="{DynamicResource ScrollPart}" Command="Slider.IncreaseLarge"/></Track.IncreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb x:Name="Knob" Width="16" Focusable="False">
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Border Height="24" CornerRadius="8" Background="{DynamicResource Dialog}" BorderThickness="2.5" BorderBrush="{TemplateBinding BorderBrush}"/>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="False"><Setter TargetName="Knob" Property="BorderBrush" Value="{DynamicResource SoftText}"/></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Knob" Property="BorderBrush" Value="White"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- A tickable row in the folder scan -->
     <Style x:Key="PickRow" TargetType="CheckBox">
         <Setter Property="Foreground" Value="{DynamicResource Text}"/>
@@ -195,8 +254,8 @@
         </Setter>
     </Style>
 
-    <!-- One of several matching games -->
-    <Style x:Key="Chip" TargetType="RadioButton">
+    <!-- One of several choices, or one that can be on or off -->
+    <Style x:Key="Chip" TargetType="ToggleButton">
         <Setter Property="Foreground" Value="{DynamicResource SoftText}"/>
         <Setter Property="FontFamily" Value="{StaticResource Body}"/>
         <Setter Property="FontSize" Value="13"/>
@@ -205,7 +264,7 @@
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Template">
             <Setter.Value>
-                <ControlTemplate TargetType="RadioButton">
+                <ControlTemplate TargetType="ToggleButton">
                     <Border x:Name="Back" Background="{DynamicResource Field}" BorderBrush="{DynamicResource Field}" BorderThickness="1" CornerRadius="14" Padding="13,5">
                         <ContentPresenter/>
                     </Border>
@@ -324,6 +383,15 @@
             </Setter.Value>
         </Setter>
     </Style>
+    <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator">
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Separator"><Rectangle Height="1" Margin="12,5" Fill="{DynamicResource Edge}"/></ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
     <Style TargetType="MenuItem">
         <Setter Property="OverridesDefaultStyle" Value="True"/>
         <Setter Property="Foreground" Value="{DynamicResource SoftText}"/>
@@ -336,10 +404,21 @@
                         <DockPanel>
                             <Path x:Name="Tick" DockPanel.Dock="Right" Data="M0,3.5 L3,6.5 L9,0" Stroke="{DynamicResource Accent}" StrokeThickness="1.6"
                                   VerticalAlignment="Center" Margin="16,0,0,0" Visibility="Collapsed"/>
+                            <Path x:Name="Arrow" DockPanel.Dock="Right" Data="M0,0 L4,4 L0,8" Stroke="{DynamicResource MutedText}" StrokeThickness="1.4"
+                                  VerticalAlignment="Center" Margin="16,1,2,0" Visibility="Collapsed"/>
+                            <Popup x:Name="PART_Popup" DockPanel.Dock="Right" Placement="Right" HorizontalOffset="4" VerticalOffset="-6" AllowsTransparency="True" Focusable="False"
+                                   IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
+                                <Border Background="{DynamicResource Dialog}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="8" Padding="5" MinWidth="140">
+                                    <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                                </Border>
+                            </Popup>
                             <ContentPresenter ContentSource="Header" RecognizesAccessKey="True"/>
                         </DockPanel>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="HasItems" Value="True">
+                            <Setter TargetName="Arrow" Property="Visibility" Value="Visible"/>
+                        </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
                         </Trigger>

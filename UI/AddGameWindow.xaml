@@ -12,12 +12,21 @@
 
             <Rectangle Height="1" Margin="0,12,0,0" Fill="{DynamicResource Edge}"/>
             <TextBlock Text="Or add one yourself" Margin="0,16,0,0" FontFamily="{StaticResource Display}" FontSize="16" Foreground="{DynamicResource SoftText}"/>
-            <TextBlock Text="Program (.exe)" Margin="0,12,0,6" FontFamily="{StaticResource Body}" FontSize="13" Foreground="{DynamicResource MutedText}"/>
+            <TextBlock Text="Program (.exe), or a ROM for an emulator" Margin="0,12,0,6" FontFamily="{StaticResource Body}" FontSize="13" Foreground="{DynamicResource MutedText}"/>
             <DockPanel>
                 <Button DockPanel.Dock="Right" Style="{StaticResource QuietButton}" Content="Browse…" TabIndex="1" Foreground="{DynamicResource SoftText}" Margin="8,0,0,0" Click="OnBrowse"/>
                 <TextBox x:Name="ExeBox" TabIndex="0" Style="{StaticResource InputBox}" Background="{DynamicResource Field}" Height="40" Padding="10,0" TextChanged="OnTextChanged"
                          AutomationProperties.Name="Program"/>
             </DockPanel>
+
+            <StackPanel x:Name="EmulatorFields" Visibility="Collapsed">
+                <TextBlock Text="Emulator that plays it (.exe)" Margin="0,16,0,6" FontFamily="{StaticResource Body}" FontSize="13" Foreground="{DynamicResource MutedText}"/>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource QuietButton}" Content="Browse…" TabIndex="1" Foreground="{DynamicResource SoftText}" Margin="8,0,0,0" Click="OnBrowseEmulator"/>
+                    <TextBox x:Name="EmulatorBox" TabIndex="1" Style="{StaticResource InputBox}" Background="{DynamicResource Field}" Height="40" Padding="10,0" TextChanged="OnTextChanged"
+                             AutomationProperties.Name="Emulator"/>
+                </DockPanel>
+            </StackPanel>
 
             <TextBlock Text="Name" Margin="0,16,0,6" FontFamily="{StaticResource Body}" FontSize="13" Foreground="{DynamicResource MutedText}"/>
             <TextBox x:Name="NameBox" TabIndex="2" Style="{StaticResource InputBox}" Background="{DynamicResource Field}" Height="40" Padding="10,0" TextChanged="OnTextChanged"

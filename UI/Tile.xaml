@@ -20,6 +20,11 @@
         <!-- Covers rest slightly darkened and light up on hover -->
         <Border x:Name="RestShade" CornerRadius="12" Background="Black" Opacity="0.18" IsHitTestVisible="False"/>
 
+        <Border x:Name="MissingBadge" Visibility="Collapsed" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top"
+                Margin="9,9,0,0" Padding="8,2,8,3" CornerRadius="9" Background="#B0000000">
+            <TextBlock Text="Missing" FontFamily="{StaticResource Body}" FontSize="11.5" Foreground="{DynamicResource MutedText}"/>
+        </Border>
+
         <Path x:Name="Heart" Visibility="Collapsed" IsHitTestVisible="False"
               HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,11,11,0" Width="16" Height="15" Stretch="Uniform"
               Fill="{DynamicResource Heart}" Data="M8,14 C3,10 0,7.4 0,4.2 C0,1.8 1.8,0 4.1,0 C5.6,0 7.1,0.8 8,2 C8.9,0.8 10.4,0 11.9,0 C14.2,0 16,1.8 16,4.2 C16,7.4 13,10 8,14 Z"/>
@@ -42,8 +47,8 @@
                     <Grid x:Name="PlayGlowHost" IsHitTestVisible="False"/>
                     <Button x:Name="Play" Style="{StaticResource NeonButton}" Focusable="False" Click="OnPlayClick">
                         <StackPanel Orientation="Horizontal">
-                            <Path Data="M0,0 L10,6 L0,12 Z" Fill="White" VerticalAlignment="Center" Margin="0,0,9,0"/>
-                            <TextBlock Text="Play" VerticalAlignment="Center"/>
+                            <Path x:Name="PlaySign" Data="M0,0 L10,6 L0,12 Z" Fill="White" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                            <TextBlock x:Name="PlayText" Text="Play" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                 </Grid>

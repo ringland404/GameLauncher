@@ -27,6 +27,7 @@ public partial class Tile : UserControl
     private int _loadedWidth;
     private Effect? _glow, _playGlow;
     private bool _lit;
+    private double _restShade = 0.18; // As in the XAML. Darker while the game is missing.
 
     public Game Game { get; }
     public event Action<Tile>? PlayRequested;
@@ -62,8 +63,19 @@ public partial class Tile : UserControl
         Heart.Visibility = Game.Favorite ? Visibility.Visible : Visibility.Collapsed;
 
         var played = PlayTime.Format(Game.PlayedSeconds);
-        Played.Text = played + " played";
-        Played.Visibility = played.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        var about = new[] { played.Length > 0 ? played + " played" : "", Game.Status == GameStatus.None ? "" : Game.Status.ToString() }.Where(t => t.Length > 0);
+        Played.Text = Game.Missing ? (Game.Rom is null ? "Its .exe was moved or deleted" : "The game or its emulator was moved or deleted") : string.Join(" · ", about);
+        Played.Visibility = Played.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        MissingBadge.Visibility = Game.Missing ? Visibility.Visible : Visibility.Collapsed;
+        PlaySign.Visibility = Game.Missing ? Visibility.Collapsed : Visibility.Visible;
+        PlayText.Text = Game.Missing ? "Find it…" : "Play";
+        var rest = Game.Missing ? 0.6 : 0.18;
+        if (rest != _restShade)
+        {
+            _restShade = rest;
+            if (!_lit) RestShade.BeginAnimation(OpacityProperty, new DoubleAnimation(rest, Quick));
+        }
 
         var width = (int)(TilePanel.MinTileWidth * 1.25 * dpiScale);
         if (Game.CoverPath == _loadedCover && width == _loadedWidth) return;
@@ -115,7 +127,7 @@ public partial class Tile : UserControl
         Animate(Zoom, ScaleTransform.ScaleXProperty, lit ? 1.05 : 1);
         Animate(Zoom, ScaleTransform.ScaleYProperty, lit ? 1.05 : 1);
         Details.BeginAnimation(OpacityProperty, new DoubleAnimation(lit ? 1 : 0, Quick));
-        RestShade.BeginAnimation(OpacityProperty, new DoubleAnimation(lit ? 0 : 0.18, Quick));
+        RestShade.BeginAnimation(OpacityProperty, new DoubleAnimation(lit ? 0 : _restShade, Quick));
 
         if (lit)
         {

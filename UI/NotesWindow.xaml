@@ -1,0 +1,28 @@
+<Window x:Class="GameLauncher.UI.NotesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Notes" SizeToContent="WidthAndHeight" ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" WindowStyle="None" Background="{DynamicResource Dialog}" UseLayoutRounding="True">
+    <Border x:Name="Page" Width="480" BorderBrush="{DynamicResource Edge}" BorderThickness="1" Padding="26,22" MouseLeftButtonDown="OnDrag">
+        <StackPanel>
+            <TextBlock Text="Notes" FontFamily="{StaticResource Display}" FontSize="22" Foreground="{DynamicResource Text}"/>
+            <TextBlock x:Name="Subject" Margin="0,8,0,12" TextTrimming="CharacterEllipsis" FontFamily="{StaticResource Body}" FontSize="13.5" Foreground="{DynamicResource MutedText}"/>
+            <Grid>
+                <TextBox x:Name="NoteBox" Height="220" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MaxLength="20000" TextChanged="OnTextChanged"
+                         Foreground="{DynamicResource Text}" CaretBrush="{DynamicResource Accent}" SelectionBrush="{DynamicResource Accent}"
+                         FontFamily="{StaticResource Body}" FontSize="14.5" BorderThickness="0" FocusVisualStyle="{x:Null}" AutomationProperties.Name="Notes">
+                    <TextBox.Template>
+                        <ControlTemplate TargetType="TextBox">
+                            <Border Background="{DynamicResource Field}" CornerRadius="8" Padding="8,9">
+                                <ScrollViewer x:Name="PART_ContentHost" VerticalScrollBarVisibility="Auto"/>
+                            </Border>
+                        </ControlTemplate>
+                    </TextBox.Template>
+                </TextBox>
+                <TextBlock x:Name="Hint" Text="Where you left off, keybinds, mod load order…" Margin="13,9,0,0" IsHitTestVisible="False"
+                           FontFamily="{StaticResource Body}" FontSize="14.5" Foreground="{DynamicResource MutedText}"/>
+            </Grid>
+            <Button Style="{StaticResource NeonButton}" Content="Done" HorizontalAlignment="Right" Margin="0,20,0,0" IsCancel="True"/>
+        </StackPanel>
+    </Border>
+</Window>

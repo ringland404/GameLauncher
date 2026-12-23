@@ -7,22 +7,14 @@ namespace GameLauncher.Library;
 /// Downloads tall covers from Steam's public store for games that have none on this PC.
 /// Needs no account or key. Only used while something is missing, then disposed.
 /// </summary>
-public sealed class CoverFinder : IDisposable
+public sealed class CoverFinder : SteamStore
 {
-    private const string StoreSearch = "https://store.steampowered.com/api/storesearch/?l=english&cc=US&term=";
-    private const string StoreItems = "https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=";
     private const string Pictures = "https://shared.steamstatic.com/store_item_assets/";
-    private const int ItemsPerRequest = 25;
     private static readonly TimeSpan RetryAfter = TimeSpan.FromDays(7);
 
-    private readonly HttpClient _http;
     private readonly string _folder;
 
-    public CoverFinder(string folder, HttpMessageHandler? handler = null)
-    {
-        _folder = folder;
-        _http = new HttpClient(handler ?? new HttpClientHandler()) { Timeout = TimeSpan.FromSeconds(20) };
-    }
+    public CoverFinder(string folder, HttpMessageHandler? handler = null) : base(handler) => _folder = folder;
 
     /// <summary>True for a game with no cover that hasn't been looked up in the last week.</summary>
     public static bool IsNeeded(Game game) =>
@@ -59,36 +51,14 @@ public sealed class CoverFinder : IDisposable
         }
     }
 
-    /// <summary>Finds the store's app with the same title. A near miss is not accepted: no cover beats a wrong one.</summary>
-    private async Task<(bool Answered, string? AppId)> SearchAsync(Game game)
-    {
-        if (game.SearchKey.Length == 0) return (true, null);
-        using var json = await GetJsonAsync(StoreSearch + Uri.EscapeDataString(game.Name));
-        if (json is null) return (false, null);
-        if (!json.RootElement.TryGetProperty("items", out var items)) return (true, null);
-
-        foreach (var item in items.EnumerateArray())
-        {
-            if (item.TryGetProperty("name", out var name) && item.TryGetProperty("id", out var id)
-                && Names.SearchKey(name.GetString() ?? "") == game.SearchKey)
-                return (true, id.GetRawText());
-        }
-        return (true, null);
-    }
-
     /// <summary>Asks for many games at once. Returns null if the store couldn't be reached.</summary>
     private async Task<Dictionary<string, string>?> PictureUrlsAsync(IEnumerable<string> appIds)
     {
-        var ids = string.Join(",", appIds.Select(id => $$"""{"appid":{{id}}}"""));
-        var query = $$$"""{"ids":[{{{ids}}}],"context":{"language":"english","country_code":"US"},"data_request":{"include_assets":true}}""";
-        using var json = await GetJsonAsync(StoreItems + Uri.EscapeDataString(query));
+        using var json = await GetItemsAsync(appIds, "\"include_assets\":true");
         if (json is null) return null;
 
         var urls = new Dictionary<string, string>();
-        if (!json.RootElement.TryGetProperty("response", out var response)
-            || !response.TryGetProperty("store_items", out var items)) return urls;
-
-        foreach (var item in items.EnumerateArray())
+        foreach (var item in Items(json))
         {
             if (!item.TryGetProperty("appid", out var appId) || !item.TryGetProperty("assets", out var assets)) continue;
             var file = Text(assets, "library_capsule_2x") ?? Text(assets, "library_capsule");
@@ -106,7 +76,7 @@ public sealed class CoverFinder : IDisposable
     {
         try
         {
-            using var response = await _http.GetAsync(url);
+            using var response = await Http.GetAsync(url);
             if (!response.IsSuccessStatusCode
                 || response.Content.Headers.ContentType?.MediaType?.StartsWith("image/", StringComparison.Ordinal) != true) return null;
 
@@ -121,23 +91,4 @@ public sealed class CoverFinder : IDisposable
             return null;
         }
     }
-
-    private async Task<JsonDocument?> GetJsonAsync(string url)
-    {
-        try
-        {
-            using var response = await _http.GetAsync(url);
-            if (!response.IsSuccessStatusCode) return null;
-            return JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-        }
-        catch (Exception e) when (IsTemporary(e))
-        {
-            return null;
-        }
-    }
-
-    private static bool IsTemporary(Exception e) =>
-        e is HttpRequestException or TaskCanceledException or JsonException or IOException or UnauthorizedAccessException;
-
-    public void Dispose() => _http.Dispose();
 }

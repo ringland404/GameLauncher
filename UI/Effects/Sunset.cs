@@ -18,10 +18,13 @@ public sealed class SunsetGlow : Effect
 
     /// <param name="radius">Corner radius of the thing being lit.</param>
     /// <param name="reach">How far the light spills out.</param>
-    public SunsetGlow(double radius, double reach, double secondsPerLap, double strength = 1)
+    /// <param name="colors">For the user's own theme. The sunset's pink and purple if left out.</param>
+    public SunsetGlow(double radius, double reach, double secondsPerLap, double strength = 1, (Color First, Color Second)? colors = null)
     {
         (_radius, _reach, _strength, _lap) = (radius, reach, strength, TimeSpan.FromSeconds(secondsPerLap));
-        _lights = [(Halo(Palette.HotPink), Edge(Palette.HotPink)), (Halo(Palette.Purple), Edge(Palette.Magenta))];
+        _lights = colors is { } own
+            ? [(Halo(own.First), Edge(own.First)), (Halo(own.Second), Edge(own.Second))]
+            : [(Halo(Palette.HotPink), Edge(Palette.HotPink)), (Halo(Palette.Purple), Edge(Palette.Magenta))];
     }
 
     protected override void Start()
@@ -101,8 +104,13 @@ public sealed class SunsetStreak : Effect
     private readonly DrawingVisual _streak = new();
     private AnimationClock? _clock;
 
-    public SunsetStreak()
+    private readonly Color _middle, _start, _end;
+
+    public SunsetStreak() : this(Palette.HotPink, Palette.Purple, Palette.Orange) { }
+
+    public SunsetStreak(Color middle, Color start, Color end)
     {
+        (_middle, _start, _end) = (middle, start, end);
         ClipToBounds = true;
         _streak.Transform = _slide;
         AddVisualChild(_streak);
@@ -134,14 +142,14 @@ public sealed class SunsetStreak : Effect
     private void DrawStreak()
     {
         var middle = ActualHeight / 2;
-        var halo = new RadialGradientBrush(WithAlpha(Palette.HotPink, 0.47), WithAlpha(Palette.Purple, 0));
+        var halo = new RadialGradientBrush(WithAlpha(_middle, 0.47), WithAlpha(_start, 0));
         var line = new LinearGradientBrush(
         [
-            new(WithAlpha(Palette.Purple, 0), 0),
-            new(Palette.Purple, 0.25),
-            new(Palette.HotPink, 0.5),
-            new(Palette.Orange, 0.72),
-            new(WithAlpha(Palette.Orange, 0), 1),
+            new(WithAlpha(_start, 0), 0),
+            new(_start, 0.25),
+            new(_middle, 0.5),
+            new(_end, 0.72),
+            new(WithAlpha(_end, 0), 1),
         ], 0);
         halo.Freeze();
         line.Freeze();

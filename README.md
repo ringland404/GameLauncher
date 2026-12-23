@@ -1,15 +1,22 @@
 # Game Launcher
 
-A lightweight Windows launcher that puts your installed games in one neon grid. Built for OLED screens: pure black, nothing bright sitting still, and close to no CPU use when idle or in the tray.
+A lightweight Windows launcher that puts your installed games in one neon grid. Built with OLED screens in mind: pure black, nothing bright sitting still, and close to no CPU use when idle or in the tray.
 
 ![The game grid](docs/grid.png)
 
 ## Features
 
-- **Your games in one place.** Finds installed games from Steam, Epic Games, GOG, the Xbox app and Ubisoft Connect, or from any folder. You choose what to add, and it skips duplicates.
+- **Your games in one place.** Finds installed games from Steam, Epic Games, GOG, the Xbox app, Ubisoft Connect and Battle.net, or from any folder. You choose what to add, and it skips duplicates.
+- **Emulators.** Add a ROM, or a whole folder of them, and each game gets its own tile that opens straight in the emulator you choose.
 - **Covers.** Uses Steam's own covers, looks up missing ones, and can search [SteamGridDB](https://www.steamgriddb.com) with your own free key. You can also use any picture.
 - **Play time, favorites and search.** Sort by name or time played, or let it pick a random game.
-- **Themes.** Sunset, Nova and Toxic, each with its own animations. Rumor has it there is one more.
+- **Categories, if you want them.** Turn on tabs for shooters, simulation, emulation and more, or make your own. Games can be sorted automatically or by hand.
+- **Launch options and mod profiles.** Give a game extra arguments, run it as administrator, or open another program first. Add profiles for tools like Mod Organizer 2, so one tile can start the game either way. Nothing changes until you set it.
+- **Save backups.** Right-click a game to copy its saves into a dated .zip in a folder you choose. Earlier backups are never replaced.
+- **Status and notes.** Mark games as playing, finished, backlog or dropped, filter by that, and keep a note for each game.
+- **Tidying up.** See how much disk space each game takes, and find games again when their files have moved.
+- **Themes.** Sunset, Nova and Toxic, each with its own animations, or make your own from three colors. Rumor has it there is one more.
+- **OLED mode.** On by default. Turn it off to give each theme a background of its own.
 - **Theater.** A full-screen mode for the couch.
 - **Controllers.** Xbox controllers, DualShock 4 and DualSense, over USB or Bluetooth.
 - **Stays out of the way.** Hides in the tray while you play, and lists your last five games there.
@@ -43,8 +50,10 @@ Everything is saved on your PC in `%LOCALAPPDATA%\GameLauncher`. There is no acc
 
 - It reads the files that the stores keep on your PC to find games. For Steam play time, that includes the settings file of the Steam account used last. It never signs in to anything.
 - When a game has no cover, its name is sent to Steam's public store search to find one.
+- If you turn on categories with automatic sorting, your games are looked up in Steam's public store the same way, to see what kind they are.
 - SteamGridDB is contacted only when you search it. Your key is encrypted with Windows' own protection and sent only there.
-- **Settings → Reset launcher** deletes all of it.
+- Save backups go only to the folder you pick. The launcher reads your saves and never changes them.
+- **Settings → Reset launcher** deletes all of it, except your save backups.
 
 ## Build it yourself
 
@@ -67,6 +76,11 @@ This puts a single `GameLauncher.exe` next to the project file. For development,
 ## Known limits
 
 - Older Microsoft Store games outside an `XboxGames` folder aren't found.
+- World of Warcraft Classic and test versions of Battle.net games can't be started directly. The launcher opens their page in Battle.net, where you press Play.
+- Epic, Xbox, Ubisoft and Battle.net start their games themselves, so launch options for those can only open another program first or use a mod profile.
+- RetroArch needs a core for the type of game installed. The launcher picks a common one for each console, and can't do so for disc images such as .iso and .chd.
+- Folder scans leave out .iso, .bin, .zip and similar files, since they could be anything. Add those one at a time.
+- There is no button to restore a save backup. Open the .zip and copy the files back yourself.
 - With Steam running, its desktop controller layout may move the mouse at the same time. You can turn that off in Steam's controller settings.
 
-Not affiliated with Valve, Epic Games, GOG, Microsoft, Sony, Ubisoft or SteamGridDB. Their names belong to them.
+Not affiliated with Valve, Epic Games, GOG, Microsoft, Sony, Ubisoft, Blizzard or SteamGridDB. Their names belong to them.

@@ -29,7 +29,9 @@ public partial class App : Application
         // Without a cap, WPF animates at the monitor's full refresh rate.
         Timeline.DesiredFrameRateProperty.OverrideMetadata(typeof(Timeline), new FrameworkPropertyMetadata(60));
 
-        UI.Theming.Apply(UI.Theming.All[0]); // The window needs colors before it has read the settings.
+        UI.Scrolling.Start();
+
+        UI.Theming.Apply(UI.Theming.All[0], oled: true); // The window needs colors before it has read the settings.
         var window = new MainWindow();
         MainWindow = window;
         window.Closed += (_, _) => Shutdown();

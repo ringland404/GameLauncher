@@ -13,7 +13,7 @@ public sealed record GameSearch(string Heading, string Place, string NotFound, s
 {
     public static GameSearch InFolder(string folder, IReadOnlyList<Game> library) => new(
         "Add games from a folder", folder,
-        NotFound: $"No games found in {folder}. Pick the folder that holds your games, with one folder per game.",
+        NotFound: $"No games found in {folder}. Pick the folder that holds your games, with one folder per game, or your ROMs.",
         Missing: $"{folder} isn't there any more.", Root: folder,
         cancel => FolderImport.Scan(folder, library, cancel));
 
@@ -108,7 +108,7 @@ public partial class ScanFolderWindow : Window
     public sealed class Row(FoundGame found, string? root) : INotifyPropertyChanged
     {
         public FoundGame Found { get; } = found;
-        public string ShortPath { get; } = root is null ? found.Folder : Path.GetRelativePath(root, found.ExePath);
+        public string ShortPath { get; } = root is null ? found.Folder : Path.GetRelativePath(root, found.Rom ?? found.ExePath);
         public event PropertyChangedEventHandler? PropertyChanged;
 
         public bool Selected

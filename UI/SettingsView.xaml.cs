@@ -15,6 +15,16 @@ public partial class SettingsView : UserControl
     public event Action<Game>? RestoreRequested;
     public event Action<bool>? CloseToTrayChanged;
     public event Action<int>? DimTimeChanged;
+    public event Action<bool>? OledModeChanged;
+    public event Action<bool>? LaunchAnimationChanged;
+    public event Action<bool>? ShowNotesChanged;
+    public event Action? CustomThemeRequested;
+    public event Action<Game>? OpenFolderRequested;
+    public event Action<bool>? UseCategoriesChanged;
+    public event Action<bool>? SortIntoCategoriesChanged;
+    public event Action<string, bool>? CategoryTabChanged;
+    public event Action<string>? CategoryAdded;
+    public event Action<string>? CategoryDeleteRequested;
     public event Action<string>? StartupFailed;
     public event Action? DeleteKeyRequested;
     public event Action? ResetRequested;
@@ -22,7 +32,23 @@ public partial class SettingsView : UserControl
     private static readonly (string Text, int Seconds)[] DimChoices =
         [("1 minute", 60), ("2 minutes", 120), ("5 minutes", 300), ("10 minutes", 600), ("Never", 0)];
 
-    public SettingsView() => InitializeComponent();
+    private List<Game> _games = [];
+    private readonly Dictionary<Game, long?> _sizes = [];
+    private CancellationTokenSource? _measuring;
+    private bool _sizesByName;
+
+    public SettingsView()
+    {
+        InitializeComponent();
+        IsVisibleChanged += (_, _) => { if (!IsVisible) CloseSizes(); };
+        foreach (var (text, byName) in new[] { ("Largest first", false), ("A–Z", true) })
+        {
+            var choice = new RadioButton { Style = (Style)FindResource("Chip"), Content = text, IsChecked = !byName };
+            AutomationProperties.SetName(choice, "Sort sizes: " + text);
+            choice.Checked += (_, _) => { _sizesByName = byName; ShowSizes(); };
+            SizeOrders.Children.Add(choice);
+        }
+    }
 
     public ScrollViewer Scroller => Scroll;
 
@@ -30,10 +56,17 @@ public partial class SettingsView : UserControl
     public void FocusFirst() =>
         (Themes.Children.OfType<RadioButton>().FirstOrDefault(c => c.IsChecked == true) ?? Themes.Children[0]).Focus();
 
-    public void Show(Settings settings, IEnumerable<Game> removed)
+    public void Show(Settings settings, IEnumerable<Game> games, IEnumerable<Game> removed)
     {
+        CloseSizes();
+        _games = [.. games];
+        LaunchAnimation.IsChecked = settings.LaunchAnimation;
+        ShowNotes.IsChecked = settings.ShowNotes;
+        CustomTheme.Content = settings.CustomColors is null ? "Make your own theme…" : "Change your own theme…";
         CloseToTray.IsChecked = settings.CloseToTray;
         StartWithWindows.IsChecked = Startup.Enabled;
+        OledMode.IsChecked = settings.OledMode;
+        ShowCategories(settings);
 
         ShowKeys();
         DimTimes.Children.Clear();
@@ -46,13 +79,145 @@ public partial class SettingsView : UserControl
         }
 
         Themes.Children.Clear();
-        foreach (var theme in Theming.Available(settings.SnakeThemeUnlocked)) Themes.Children.Add(ThemeCard(theme));
+        foreach (var theme in Theming.Available(settings)) Themes.Children.Add(ThemeCard(theme));
 
         Removed.Children.Clear();
         foreach (var game in removed.OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase)) Removed.Children.Add(RemovedRow(game));
         RemovedNote.Text = Removed.Children.Count == 0
             ? "Games you remove from the launcher are listed here, so you can bring them back."
             : "These are only hidden from the launcher. Their files are still on your PC.";
+    }
+
+    // ---- Disk space -----------------------------------------------------------------------------
+
+    private void OnSizesClick(object sender, RoutedEventArgs e)
+    {
+        if (SizesPanel.Visibility == Visibility.Visible) CloseSizes();
+        else MeasureSizes();
+    }
+
+    /// <summary>Folds the list up and stops measuring.</summary>
+    private void CloseSizes()
+    {
+        _measuring?.Cancel();
+        _measuring = null;
+        SizesPanel.Visibility = Visibility.Collapsed;
+        SizesArrow.RenderTransform = Transform.Identity;
+        SizesText.Text = "Show game sizes";
+        Sizes.Children.Clear();
+    }
+
+    /// <summary>Goes through the games one by one in the background. Only when asked, as big games have a great many files.</summary>
+    private async void MeasureSizes()
+    {
+        SizesPanel.Visibility = Visibility.Visible;
+        SizesArrow.RenderTransform = new ScaleTransform(1, -1, 4, 2);
+        SizesText.Text = "Hide game sizes";
+        _sizes.Clear();
+        ShowSizes();
+
+        var measuring = _measuring = new CancellationTokenSource();
+        try
+        {
+            foreach (var game in _games.ToList())
+            {
+                SizesNote.Text = $"Measuring {_sizes.Count + 1} of {_games.Count}…";
+                var size = await Task.Run(() => DiskSpace.Of(game, measuring.Token), measuring.Token);
+                if (measuring.IsCancellationRequested) return;
+                _sizes[game] = size;
+                if (Sizes.Children.OfType<DockPanel>().FirstOrDefault(r => r.Tag == game) is { } row) ((TextBlock)row.Children[1]).Text = SizeOf(game);
+            }
+        }
+        catch (OperationCanceledException) { return; }
+
+        // Two games can share a folder, which only takes up its room once.
+        var total = _sizes.Where(s => s.Value is not null).DistinctBy(s => s.Key.Rom ?? Path.TrimEndingDirectorySeparator(s.Key.Folder!), StringComparer.OrdinalIgnoreCase).Sum(s => s.Value!.Value);
+        SizesNote.Text = $"{DiskSpace.Format(total)} in total."
+            + (_sizes.Values.Any(s => s is null) ? " “Unknown” means the folder is missing, can't be read, or holds more than the game." : "");
+        ShowSizes();
+    }
+
+    private string SizeOf(Game game) => !_sizes.TryGetValue(game, out var size) ? "…" : size is { } bytes ? DiskSpace.Format(bytes) : "Unknown";
+
+    private void ShowSizes()
+    {
+        Sizes.Children.Clear();
+        var byName = _games.OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase);
+        // Until everything is measured they stay put, instead of jumping around.
+        var order = _sizesByName || _sizes.Count < _games.Count ? byName : byName.OrderByDescending(g => _sizes[g] ?? -1);
+        foreach (var game in order)
+        {
+            var open = new Button { Style = (Style)FindResource("QuietButton"), Content = "Open folder", FontSize = 13.5, Height = 34, IsEnabled = Directory.Exists(game.Folder) };
+            AutomationProperties.SetName(open, "Open folder of " + game.Name);
+            open.Click += (_, _) => OpenFolderRequested?.Invoke(game);
+            var size = new TextBlock { Text = SizeOf(game), Width = 90, TextAlignment = TextAlignment.Right, Margin = new Thickness(0, 0, 10, 0) };
+            var name = new TextBlock { Text = game.Name, TextTrimming = TextTrimming.CharacterEllipsis };
+            foreach (var text in new[] { size, name })
+            {
+                (text.FontSize, text.FontFamily, text.VerticalAlignment) = (14.5, (FontFamily)FindResource("Body"), VerticalAlignment.Center);
+                text.SetResourceReference(TextBlock.ForegroundProperty, "SoftText");
+            }
+            DockPanel.SetDock(open, Dock.Right);
+            DockPanel.SetDock(size, Dock.Right);
+            Sizes.Children.Add(new DockPanel { Tag = game, Children = { open, size, name } });
+        }
+    }
+
+    private void OnCustomThemeClick(object sender, RoutedEventArgs e) => CustomThemeRequested?.Invoke();
+    private void OnLaunchAnimationClick(object sender, RoutedEventArgs e) => LaunchAnimationChanged?.Invoke(LaunchAnimation.IsChecked == true);
+    private void OnShowNotesClick(object sender, RoutedEventArgs e) => ShowNotesChanged?.Invoke(ShowNotes.IsChecked == true);
+
+    // ---- Categories -----------------------------------------------------------------------------
+
+    public void ShowCategories(Settings settings)
+    {
+        UseCategories.IsChecked = settings.UseCategories;
+        SortIntoCategories.IsChecked = settings.SortIntoCategories;
+        CategoryOptions.Visibility = settings.UseCategories ? Visibility.Visible : Visibility.Collapsed;
+        NewCategory.MaxLength = Categories.MaxNameLength;
+
+        CategoryChoices.Children.Clear();
+        foreach (var name in settings.AllCategories)
+        {
+            var choice = new CheckBox { Style = (Style)FindResource("Chip"), Content = name, IsChecked = settings.CategoryTabs.Contains(name) };
+            AutomationProperties.SetName(choice, "Tab: " + name);
+            choice.Click += (_, _) => CategoryTabChanged?.Invoke(name, choice.IsChecked == true);
+            if (!settings.OwnCategories.Contains(name))
+            {
+                CategoryChoices.Children.Add(choice);
+                continue;
+            }
+
+            var delete = new Button { Style = (Style)FindResource("QuietButton"), Content = "✕", FontSize = 12, Height = 28, Padding = new Thickness(8, 0, 8, 0), Margin = new Thickness(-6, 0, 8, 8) };
+            AutomationProperties.SetName(delete, "Delete category " + name);
+            delete.Click += (_, _) => CategoryDeleteRequested?.Invoke(name);
+            CategoryChoices.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { choice, delete } });
+        }
+    }
+
+    private void OnUseCategoriesClick(object sender, RoutedEventArgs e)
+    {
+        CategoryOptions.Visibility = UseCategories.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        UseCategoriesChanged?.Invoke(UseCategories.IsChecked == true);
+    }
+
+    private void OnSortIntoCategoriesClick(object sender, RoutedEventArgs e) => SortIntoCategoriesChanged?.Invoke(SortIntoCategories.IsChecked == true);
+    private void OnOledModeClick(object sender, RoutedEventArgs e) => OledModeChanged?.Invoke(OledMode.IsChecked == true);
+    private void OnAddCategory(object sender, RoutedEventArgs e) => AddCategory();
+
+    private void OnNewCategoryKey(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter) AddCategory();
+    }
+
+    private void OnNewCategoryChanged(object sender, TextChangedEventArgs e) =>
+        NewCategoryHint.Visibility = NewCategory.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+
+    private void AddCategory()
+    {
+        var name = NewCategory.Text.Trim();
+        NewCategory.Clear();
+        if (name.Length > 0) CategoryAdded?.Invoke(name);
     }
 
     private void ShowKeys()
@@ -110,7 +275,7 @@ public partial class SettingsView : UserControl
 
         var card = new RadioButton
         {
-            Style = (Style)FindResource("ThemeCard"), Width = 250, Height = 150, Content = content, IsChecked = theme == Theming.Current,
+            Style = (Style)FindResource("ThemeCard"), Width = 250, Height = 150, Content = content, IsChecked = theme.Id == Theming.Current.Id,
         };
         AutomationProperties.SetName(card, theme.Name);
         card.Checked += (_, _) => ThemeChosen?.Invoke(theme);

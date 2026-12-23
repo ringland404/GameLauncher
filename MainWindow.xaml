@@ -4,7 +4,7 @@
         xmlns:ui="clr-namespace:GameLauncher.UI"
         xmlns:snake="clr-namespace:GameLauncher.Snake"
         Title="Game Launcher" Width="1280" Height="820" MinWidth="640" MinHeight="480"
-        WindowStartupLocation="CenterScreen" Background="Black" FocusVisualStyle="{x:Null}" UseLayoutRounding="True"
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource Ground}" FocusVisualStyle="{x:Null}" UseLayoutRounding="True"
         TextOptions.TextFormattingMode="Ideal">
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="56" GlassFrameThickness="0" CornerRadius="0" ResizeBorderThickness="6" UseAeroCaptionButtons="False"/>
@@ -16,10 +16,12 @@
             <ColumnDefinition/>
         </Grid.ColumnDefinitions>
 
+        <!-- Only without OLED mode, over the theme's own background -->
+        <Border x:Name="GroundGlow" Grid.ColumnSpan="2" Background="{DynamicResource GroundGlow}" IsHitTestVisible="False" Visibility="Collapsed"/>
         <Grid x:Name="BackdropHost" Grid.ColumnSpan="2" IsHitTestVisible="False" ClipToBounds="True"/>
 
         <!-- Sidebar -->
-        <DockPanel x:Name="Sidebar" Margin="14,18,0,16" LastChildFill="False" ButtonBase.Click="OnSidebarClick">
+        <DockPanel x:Name="Sidebar" Margin="14,18,0,16" ButtonBase.Click="OnSidebarClick">
             <!-- Changes with the theme. Kept dim because it never moves. -->
             <Grid DockPanel.Dock="Top" Width="88" Height="88" HorizontalAlignment="Left" Margin="8,-4,0,14" Opacity="0.6"
                   RenderOptions.BitmapScalingMode="HighQuality" WindowChrome.IsHitTestVisibleInChrome="True" MouseLeftButtonDown="OnLogoClick">
@@ -27,13 +29,18 @@
                 <Grid x:Name="LogoHost"/>
             </Grid>
 
-            <RadioButton x:Name="NavAll" DockPanel.Dock="Top" Style="{StaticResource NavItem}" Content="All" IsChecked="True" Checked="OnViewChanged"/>
-            <RadioButton x:Name="NavFavorites" DockPanel.Dock="Top" Style="{StaticResource NavItem}" Content="Favorites" Checked="OnViewChanged"/>
-            <RadioButton x:Name="NavRecent" DockPanel.Dock="Top" Style="{StaticResource NavItem}" Content="Recent" Checked="OnViewChanged"/>
+            <RadioButton x:Name="NavAll" GroupName="Nav" DockPanel.Dock="Top" Style="{StaticResource NavItem}" Content="All" IsChecked="True" Checked="OnViewChanged"/>
+            <RadioButton x:Name="NavFavorites" GroupName="Nav" DockPanel.Dock="Top" Style="{StaticResource NavItem}" Content="Favorites" Checked="OnViewChanged"/>
+            <RadioButton x:Name="NavRecent" GroupName="Nav" DockPanel.Dock="Top" Style="{StaticResource NavItem}" Content="Recent" Checked="OnViewChanged"/>
 
-            <RadioButton x:Name="NavSettings" DockPanel.Dock="Bottom" Style="{StaticResource NavItem}" Content="Settings" Checked="OnViewChanged"/>
+            <RadioButton x:Name="NavSettings" GroupName="Nav" DockPanel.Dock="Bottom" Style="{StaticResource NavItem}" Content="Settings" Checked="OnViewChanged"/>
             <Button DockPanel.Dock="Bottom" Style="{StaticResource QuietButton}" Content="Add a game" Click="OnAddGame"/>
             <Button DockPanel.Dock="Bottom" Style="{StaticResource QuietButton}" Content="Random game" Click="OnRandomGame"/>
+
+            <!-- Optional tabs, which take whatever room is left -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,8">
+                <StackPanel x:Name="CategoryTabs"/>
+            </ScrollViewer>
         </DockPanel>
 
         <!-- Main area -->
@@ -69,14 +76,18 @@
 
                 <!-- Theater only: tabs instead of the sidebar, and a clock because the taskbar is covered -->
                 <Grid x:Name="BigBar" Height="48" VerticalAlignment="Top" Visibility="Collapsed">
+                    <ScrollViewer x:Name="BigTabScroller" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Focusable="False"
+                                  HorizontalAlignment="Left" Margin="0,0,210,0" PreviewMouseWheel="OnBigTabsWheel">
                     <StackPanel x:Name="BigTabs" Orientation="Horizontal" VerticalAlignment="Center">
                         <Border x:Name="LeftTabHint" Margin="0,0,8,0"/>
                         <RadioButton GroupName="Big" Style="{StaticResource NavItem}" FontSize="18" Content="All" IsChecked="{Binding IsChecked, ElementName=NavAll}"/>
                         <RadioButton GroupName="Big" Style="{StaticResource NavItem}" FontSize="18" Content="Favorites" IsChecked="{Binding IsChecked, ElementName=NavFavorites}"/>
                         <RadioButton GroupName="Big" Style="{StaticResource NavItem}" FontSize="18" Content="Recent" IsChecked="{Binding IsChecked, ElementName=NavRecent}"/>
+                        <StackPanel x:Name="BigCategoryTabs" Orientation="Horizontal"/>
                         <RadioButton GroupName="Big" Style="{StaticResource NavItem}" FontSize="18" Content="Settings" IsChecked="{Binding IsChecked, ElementName=NavSettings}"/>
                         <Border x:Name="RightTabHint" Margin="8,0,0,0"/>
                     </StackPanel>
+                    </ScrollViewer>
                     <TextBlock x:Name="Clock" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,112,0"
                                FontFamily="{StaticResource Display}" FontSize="18" Foreground="{DynamicResource DimText}"/>
                 </Grid>

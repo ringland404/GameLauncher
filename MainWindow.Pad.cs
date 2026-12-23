@@ -71,6 +71,7 @@ public partial class MainWindow
             _stateBefore = WindowState;
             _chrome = WindowChrome.GetWindowChrome(this);
             Search.Clear();
+            _onlyStatus = GameStatus.None; // Theater has nowhere to change it back.
             LeaveSearch();
         }
         _big = big;
@@ -133,7 +134,7 @@ public partial class MainWindow
         }
         var played = PlayTime.Format(tile.Game.PlayedSeconds);
         var source = Stores.All.Contains(tile.Game.Source) ? Stores.NameOf(tile.Game.Source) : "";
-        BigInfo.Text = string.Join("  ·  ", new[] { played.Length > 0 ? played + " played" : "Not played yet", source }.Where(t => t.Length > 0));
+        BigInfo.Text = string.Join("  ·  ", new[] { played.Length > 0 ? played + " played" : "Not played yet", tile.Game.Status == GameStatus.None ? "" : tile.Game.Status.ToString(), source }.Where(t => t.Length > 0));
     }
 
     /// <summary>
@@ -233,6 +234,8 @@ public partial class MainWindow
         {
             case PadButton.Up: Press(Key.Up); break;
             case PadButton.Down: Press(Key.Down); break;
+            case PadButton.Left: Press(Key.Left); break; // Out of a submenu
+            case PadButton.Right: Press(Key.Right); break; // Into one
             case PadButton.Accept: Press(Key.Enter); break;
             case PadButton.Back or PadButton.Menu: Press(Key.Escape); break;
         }
@@ -240,7 +243,9 @@ public partial class MainWindow
 
     private static void PadInDialog(PadButton button)
     {
-        if (DirectionOf(button) is { } direction) MoveFocusTo(direction);
+        if (Keyboard.FocusedElement is Slider slider && button is PadButton.Left or PadButton.Right)
+            slider.Value += button == PadButton.Right ? slider.SmallChange : -slider.SmallChange;
+        else if (DirectionOf(button) is { } direction) MoveFocusTo(direction);
         else if (button == PadButton.Accept) Press(Key.Space);
         else if (button == PadButton.Back) Press(Key.Escape);
     }
@@ -383,7 +388,7 @@ public partial class MainWindow
 
     private void SwitchTab(int step)
     {
-        RadioButton[] tabs = [NavAll, NavFavorites, NavRecent, NavSettings];
+        RadioButton[] tabs = [NavAll, NavFavorites, NavRecent, .. CategoryTabs.Children.OfType<RadioButton>(), NavSettings];
         var next = Array.FindIndex(tabs, t => t.IsChecked == true) + step;
         if (next >= 0 && next < tabs.Length) SwitchTo(tabs[next]);
     }

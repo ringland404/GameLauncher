@@ -1,0 +1,54 @@
+<Window x:Class="GameLauncher.UI.LaunchWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Launch options" SizeToContent="WidthAndHeight" ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" WindowStyle="None" Background="{DynamicResource Dialog}" UseLayoutRounding="True">
+    <Border x:Name="Page" Width="520" BorderBrush="{DynamicResource Edge}" BorderThickness="1" Padding="26,22" MouseLeftButtonDown="OnDrag">
+        <StackPanel>
+            <TextBlock Text="Launch options" FontFamily="{StaticResource Display}" FontSize="22" Foreground="{DynamicResource Text}"/>
+            <TextBlock x:Name="Subject" Margin="0,8,0,14" TextTrimming="CharacterEllipsis" FontFamily="{StaticResource Body}" FontSize="13.5" Foreground="{DynamicResource MutedText}"/>
+            <WrapPanel x:Name="WayChips"/>
+
+            <StackPanel x:Name="ProfileFields">
+                <TextBlock Text="Name, such as MO2 or EFP" Style="{StaticResource FieldLabel}" Margin="0,6,0,6"/>
+                <TextBox x:Name="NameBox" Style="{StaticResource FieldBox}" MaxLength="30" TextChanged="OnNameChanged" AutomationProperties.Name="Profile name"/>
+                <TextBlock Text="Program to start instead of the game" Style="{StaticResource FieldLabel}"/>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource QuietButton}" Content="Browse…" Foreground="{DynamicResource SoftText}" Margin="8,0,0,0" Click="OnBrowseProgram"/>
+                    <TextBox x:Name="ProgramBox" Style="{StaticResource FieldBox}" TextChanged="OnProgramChanged" AutomationProperties.Name="Program"/>
+                </DockPanel>
+            </StackPanel>
+
+            <StackPanel x:Name="ArgumentFields">
+                <TextBlock Text="Extra arguments" Style="{StaticResource FieldLabel}"/>
+                <TextBox x:Name="ArgumentsBox" Style="{StaticResource FieldBox}" AutomationProperties.Name="Arguments"/>
+                <TextBlock x:Name="ArgumentsHint" Style="{StaticResource FieldLabel}" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="Collapsed"
+                           Text="To start something from Mod Organizer's own list, type its name like this: &quot;moshortcut://:SKSE&quot;"/>
+            </StackPanel>
+
+            <TextBlock Text="Open this program first" Style="{StaticResource FieldLabel}"/>
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource QuietButton}" Content="Browse…" Foreground="{DynamicResource SoftText}" Margin="8,0,0,0" Click="OnBrowseFirst"/>
+                <TextBox x:Name="FirstBox" Style="{StaticResource FieldBox}" AutomationProperties.Name="Open first"/>
+            </DockPanel>
+
+            <CheckBox x:Name="AdminBox" Style="{StaticResource PickRow}" Margin="-12,10,0,0" HorizontalAlignment="Left" AutomationProperties.Name="Run as administrator">
+                <TextBlock Text="Run as administrator" FontSize="15"/>
+            </CheckBox>
+            <TextBlock x:Name="StoreNote" Style="{StaticResource FieldLabel}" TextWrapping="Wrap" Visibility="Collapsed"/>
+
+            <StackPanel x:Name="WhenPlaying">
+                <TextBlock Text="When I press Play" Style="{StaticResource FieldLabel}" Margin="0,16,0,8"/>
+                <WrapPanel x:Name="PlayChips"/>
+            </StackPanel>
+
+            <TextBlock x:Name="Problem" Margin="0,12,0,0" TextWrapping="Wrap" Visibility="Collapsed" FontFamily="{StaticResource Body}" FontSize="13" Foreground="{DynamicResource Note}"/>
+            <DockPanel Margin="0,24,0,0" LastChildFill="False">
+                <Button x:Name="ClearButton" Style="{StaticResource QuietButton}" Margin="-14,0,0,0" Click="OnClear"/>
+                <Button DockPanel.Dock="Right" Style="{StaticResource NeonButton}" Content="Remember" Click="OnRemember" ToolTip="Use this every time"/>
+                <Button DockPanel.Dock="Right" Style="{StaticResource QuietButton}" Foreground="{DynamicResource SoftText}" Content="Play once" Margin="0,0,10,0" Click="OnPlayOnce" ToolTip="Use this now, without saving it"/>
+                <Button DockPanel.Dock="Right" Style="{StaticResource QuietButton}" Content="Cancel" IsCancel="True"/>
+            </DockPanel>
+        </StackPanel>
+    </Border>
+</Window>

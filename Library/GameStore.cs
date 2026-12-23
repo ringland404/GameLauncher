@@ -18,6 +18,8 @@ public sealed class GameStore
 
     public Settings Settings => _data.Settings;
     public IEnumerable<Game> Games => _data.Games.Where(g => g.Installed && !g.Removed);
+    /// <summary>Everything that is remembered, including what was removed or uninstalled.</summary>
+    public IEnumerable<Game> AllGames => _data.Games;
     public IEnumerable<Game> RemovedGames => _data.Games.Where(g => g.Installed && g.Removed);
 
     private void Load()
@@ -120,6 +122,13 @@ public sealed class GameStore
         foreach (var fresh in found)
         {
             if (saved.Remove(fresh.Id, out var game)) changed |= Update(game, fresh);
+            else if (source == GameSource.Folder && FindMoved(saved.Values, fresh) is { } moved)
+            {
+                saved.Remove(moved.Id);
+                moved.Id = fresh.Id;
+                Update(moved, fresh);
+                changed = true;
+            }
             else if (source == GameSource.Folder && !IsCovered(fresh))
             {
                 _data.Games.Add(fresh);
@@ -127,7 +136,9 @@ public sealed class GameStore
             }
         }
 
-        foreach (var missing in saved.Values.Where(g => g.Installed))
+        // A store knows when a game was uninstalled. A game that is gone from the games folder may only have been moved,
+        // so it stays in the grid, marked as missing.
+        foreach (var missing in saved.Values.Where(g => g.Installed && (source != GameSource.Folder || g.Removed)))
         {
             missing.Installed = false;
             changed = true;
@@ -135,10 +146,14 @@ public sealed class GameStore
         return changed;
     }
 
-    /// <summary>True if the folder belongs to a game that was added by hand or from a store.</summary>
-    private bool IsCovered(Game fresh) => _data.Games.Any(g => g.Source != GameSource.Folder
+    /// <summary>The saved game this one used to be, if its folder was renamed.</summary>
+    private static Game? FindMoved(IEnumerable<Game> saved, Game fresh) =>
+        saved.FirstOrDefault(g => g.Installed && g.SearchKey == fresh.SearchKey && !File.Exists(g.ExePath));
+
+    /// <summary>True if the folder belongs to a game that was added by hand, from a store, or found again by the user.</summary>
+    private bool IsCovered(Game fresh) => _data.Games.Any(g => g.Rom is null && (g.Source != GameSource.Folder || g.ExeChosenByUser)
         && (FolderImport.IsInside(g.ExePath, fresh.Folder)
-            || (g.Source != GameSource.Manual && (FolderImport.Same(g.Folder, fresh.Folder) || FolderImport.IsInside(g.Folder, fresh.Folder)))));
+            || (g.Source is not (GameSource.Manual or GameSource.Folder) && (FolderImport.Same(g.Folder, fresh.Folder) || FolderImport.IsInside(g.Folder, fresh.Folder)))));
 
     private static bool Update(Game game, Game fresh)
     {
@@ -173,11 +188,14 @@ public sealed class GameStore
         return saved;
     }
 
-    /// <summary>Adds a game, or brings it back if it is one the user removed earlier.</summary>
-    public Game AddManual(string name, string exePath, string? folder = null)
+    /// <summary>Adds a game, or brings it back if it is one the user removed earlier. Never swaps in another .exe than the one asked for.</summary>
+    /// <param name="rom">The game's own file, when the .exe is an emulator.</param>
+    public Game AddManual(string name, string exePath, string? folder = null, string? rom = null)
     {
-        if (FolderImport.FindSameFiles(RemovedGames, exePath, folder) is { } removed)
+        if (rom is not null) (_data.Settings.Emulators ??= [])[Path.GetExtension(rom).ToLowerInvariant()] = exePath;
+        if ((rom is null ? FolderImport.FindSameFiles(RemovedGames, exePath, folder) : FolderImport.FindSameRom(RemovedGames, rom)) is { } removed)
         {
+            if (rom is not null) removed.ExePath = exePath;
             removed.Removed = false;
             return removed;
         }
@@ -187,7 +205,8 @@ public sealed class GameStore
             Source = GameSource.Manual,
             Name = name,
             ExePath = exePath,
-            Folder = folder ?? Path.GetDirectoryName(exePath),
+            Rom = rom,
+            Folder = folder ?? Path.GetDirectoryName(rom ?? exePath),
             ExeChosenByUser = true,
         };
         _data.Games.Add(game);
