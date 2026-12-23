@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+*.user
+
+# "dotnet publish" puts these next to the source. Share them as a release instead.
+*.exe
+*.pdb
+
+# Saved by the launcher under %LOCALAPPDATA%\GameLauncher. Never belongs here.
+library.json
+*.key
+errors.log

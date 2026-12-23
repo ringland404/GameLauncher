@@ -1,0 +1,28 @@
+<UserControl x:Class="GameLauncher.Snake.SnakeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:snake="clr-namespace:GameLauncher.Snake">
+    <DockPanel Margin="30,62,36,22">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18" LastChildFill="False">
+            <TextBlock Text="Snake" FontFamily="{StaticResource Display}" FontSize="24" Foreground="{DynamicResource SoftText}"/>
+            <TextBlock x:Name="Best" DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="22,0,0,2"
+                       FontFamily="{StaticResource Display}" FontSize="16" Foreground="{DynamicResource DimText}"/>
+            <TextBlock x:Name="Level" VerticalAlignment="Bottom" Margin="18,0,0,2"
+                       FontFamily="{StaticResource Display}" FontSize="16" Foreground="{DynamicResource Accent}"/>
+            <TextBlock x:Name="Score" DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="0,0,0,2"
+                       FontFamily="{StaticResource Display}" FontSize="16" Foreground="{DynamicResource SoftText}"/>
+        </DockPanel>
+        <TextBlock DockPanel.Dock="Bottom" Margin="0,18,0,0" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                   FontFamily="{StaticResource Body}" FontSize="13" Foreground="{DynamicResource DimText}"
+                   x:Name="Help" Text="Arrow keys or WASD to steer. Space to pause. Esc to leave."/>
+        <Grid>
+            <snake:SnakeBoard x:Name="Board" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <Border x:Name="Message" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="30,20" CornerRadius="14" Background="#D9000000">
+                <StackPanel>
+                    <TextBlock x:Name="MessageTitle" HorizontalAlignment="Center" FontFamily="{StaticResource Display}" FontSize="28" Foreground="{DynamicResource Text}"/>
+                    <TextBlock x:Name="MessageText" HorizontalAlignment="Center" Margin="0,8,0,0" FontFamily="{StaticResource Body}" FontSize="14.5" Foreground="{DynamicResource SoftText}"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,53 @@
+<UserControl x:Class="GameLauncher.UI.Tile"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="True" IsTabStop="True" RenderTransformOrigin="0.5,0.5" FocusVisualStyle="{x:Null}">
+    <UserControl.RenderTransform>
+        <ScaleTransform x:Name="Zoom"/>
+    </UserControl.RenderTransform>
+    <Grid>
+        <Grid x:Name="GlowHost" IsHitTestVisible="False"/>
+
+        <!-- Title card, for games without a cover -->
+        <Border x:Name="Card" CornerRadius="12" Background="{DynamicResource CardFill}">
+            <TextBlock x:Name="CardTitle" Margin="14,16" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                       FontFamily="{StaticResource Display}" FontSize="19" FontWeight="SemiBold" LineHeight="23"
+                       Foreground="{DynamicResource CardText}"/>
+        </Border>
+
+        <Border x:Name="Cover" CornerRadius="12" Opacity="0"/>
+
+        <!-- Covers rest slightly darkened and light up on hover -->
+        <Border x:Name="RestShade" CornerRadius="12" Background="Black" Opacity="0.18" IsHitTestVisible="False"/>
+
+        <Path x:Name="Heart" Visibility="Collapsed" IsHitTestVisible="False"
+              HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,11,11,0" Width="16" Height="15" Stretch="Uniform"
+              Fill="{DynamicResource Heart}" Data="M8,14 C3,10 0,7.4 0,4.2 C0,1.8 1.8,0 4.1,0 C5.6,0 7.1,0.8 8,2 C8.9,0.8 10.4,0 11.9,0 C14.2,0 16,1.8 16,4.2 C16,7.4 13,10 8,14 Z"/>
+
+        <Grid x:Name="Details" Opacity="0">
+            <Border CornerRadius="12" IsHitTestVisible="False">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#00000000" Offset="0.35"/>
+                        <GradientStop Color="#E6050407" Offset="0.85"/>
+                        <GradientStop Color="#F2050407" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+            <StackPanel VerticalAlignment="Bottom" Margin="12,0,12,16">
+                <TextBlock x:Name="Title" Panel.ZIndex="1" TextAlignment="Center" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="40"
+                           FontFamily="{StaticResource Body}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Text}"/>
+                <TextBlock x:Name="Played" Panel.ZIndex="1" TextAlignment="Center" Margin="0,4,0,0" FontFamily="{StaticResource Body}" FontSize="12.5" Foreground="{DynamicResource SoftText}"/>
+                <Grid HorizontalAlignment="Center" Margin="0,12,0,0">
+                    <Grid x:Name="PlayGlowHost" IsHitTestVisible="False"/>
+                    <Button x:Name="Play" Style="{StaticResource NeonButton}" Focusable="False" Click="OnPlayClick">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M0,0 L10,6 L0,12 Z" Fill="White" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                            <TextBlock Text="Play" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>
