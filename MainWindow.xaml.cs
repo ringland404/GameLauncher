@@ -262,7 +262,7 @@ public partial class MainWindow : Window
     private void LeaveSearch()
     {
         FocusManager.SetFocusedElement(this, null);
-        Focus();
+        if (IsActive) Focus(); // In the background this would pull the window to life while another one is in use.
     }
 
     private void CloseSnake()
@@ -694,12 +694,18 @@ public partial class MainWindow : Window
     private void NoteInput()
     {
         _lastInput = Environment.TickCount64;
-        if (_idle)
-        {
-            _idle = false;
-            IdleShade.BeginAnimation(OpacityProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(250)));
-        }
+        SetIdle(false);
         UpdateMotion();
+    }
+
+    /// <summary>The only place that dims or brightens, so the shade always matches what the launcher believes.</summary>
+    private void SetIdle(bool idle)
+    {
+        if (_idle == idle) return;
+        _idle = idle;
+        IdleShade.BeginAnimation(OpacityProperty, idle
+            ? new DoubleAnimation(IdleDarkness, TimeSpan.FromSeconds(1.5))
+            : new DoubleAnimation(0, TimeSpan.FromMilliseconds(250)));
     }
 
     /// <summary>Runs only while the window is on screen and either in use or waiting for a game to close.</summary>
@@ -708,11 +714,10 @@ public partial class MainWindow : Window
         if (_big) ShowClock();
         if (!_idle && _store.Settings.DimAfterSeconds > 0 && Environment.TickCount64 - _lastInput > _store.Settings.DimAfterSeconds * 1000L)
         {
-            _idle = true;
             UnlightTiles();
             SnakePage.Pause();
             LeaveSearch(); // Its blinking cursor would keep the screen updating.
-            IdleShade.BeginAnimation(OpacityProperty, new DoubleAnimation(IdleDarkness, TimeSpan.FromSeconds(1.5)));
+            SetIdle(true); // Last, because moving the focus can count as input.
             UpdateMotion();
         }
         CheckRunningGame();
