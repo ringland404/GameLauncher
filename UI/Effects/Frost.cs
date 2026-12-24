@@ -31,7 +31,7 @@ public sealed class FrostRim(double radius, double reach, int splinters) : Timed
 }
 
 /// <summary>Crystals that grow in over a tile from its corners, and shrink back as they fade away.</summary>
-public sealed class FrostCrystals(double radius) : TimedEffect(24)
+public sealed class FrostCrystals(double radius) : TimedEffect(30)
 {
     private const double GrowSeconds = 1.5;
     private const int Pixels = 320;
@@ -144,10 +144,18 @@ public sealed class FrostLine() : TimedEffect(30)
             var way = new Vector((Random(i, pass, 3) - 0.5) * 0.9, side);
             var pen = new Pen(Ice.Lights.Flat(i % 3 == 0 ? 0 : 1, 0.85 * (1 - age)), 1.1);
             var (foot, tip) = (new Point(x, middle), new Point(x, middle) + way * size);
-            dc.DrawLine(pen, foot, tip);
             var knee = foot + way * (size * 0.55);
-            dc.DrawLine(pen, knee, knee + new Vector(size * 0.3, side * size * 0.2));
-            dc.DrawLine(pen, knee, knee + new Vector(-size * 0.3, side * size * 0.2));
+            var needle = new StreamGeometry();
+            using (var draw = needle.Open())
+            {
+                draw.BeginFigure(foot, false, false);
+                draw.LineTo(tip, true, false);
+                draw.BeginFigure(knee + new Vector(size * 0.3, side * size * 0.2), false, false);
+                draw.LineTo(knee, true, false);
+                draw.LineTo(knee + new Vector(-size * 0.3, side * size * 0.2), true, false);
+            }
+            needle.Freeze();
+            dc.DrawGeometry(null, pen, needle);
         }
         if (head < w + 10)
         {
@@ -159,7 +167,7 @@ public sealed class FrostLine() : TimedEffect(30)
 }
 
 /// <summary>Light snow, falling slowly behind the grid.</summary>
-public sealed class FrostSnow() : TimedEffect(12)
+public sealed class FrostSnow() : TimedEffect(15)
 {
     protected override void Draw(DrawingContext dc, double time)
     {

@@ -5,16 +5,16 @@ namespace GameLauncher.UI.Effects;
 
 internal static class Wasteland
 {
-    /// <summary>Amber, rust, teal and ash.</summary>
+    /// <summary>Radioactive yellow, burnt orange, storm green and ash.</summary>
     public static readonly Lights Lights = new(
-        Color.FromRgb(0xF2, 0xB8, 0x4A), Color.FromRgb(0xC2, 0x58, 0x20), Color.FromRgb(0x6F, 0xD0, 0xB8), Color.FromRgb(0x9A, 0x90, 0x80));
+        Color.FromRgb(0xEC, 0xE0, 0x34), Color.FromRgb(0xF0, 0x7A, 0x12), Color.FromRgb(0x74, 0xB0, 0x9C), Color.FromRgb(0x86, 0x90, 0x86));
 }
 
 /// <summary>Trembling rings of force around a box, with scraps of dust caught in them.</summary>
 public sealed class ZoneAnomaly(double radius, double reach, int scraps) : TimedEffect(30)
 {
     private const int Bends = 60;
-    private static readonly GradientStopCollection EdgeColors = Lights.Ring(1, Color.FromRgb(0x8A, 0x3A, 0x14), Color.FromRgb(0xF2, 0xB8, 0x4A), Color.FromRgb(0x5A, 0xB8, 0xA0), Color.FromRgb(0x8A, 0x3A, 0x14));
+    private static readonly GradientStopCollection EdgeColors = Lights.Ring(1, Color.FromRgb(0x8E, 0x34, 0x08), Color.FromRgb(0xF0, 0x82, 0x14), Color.FromRgb(0xEC, 0xE0, 0x34), Color.FromRgb(0x4E, 0x80, 0x70), Color.FromRgb(0x8E, 0x34, 0x08));
 
     protected override void Draw(DrawingContext dc, double time)
     {
@@ -48,27 +48,39 @@ public sealed class ZoneAnomaly(double radius, double reach, int scraps) : Timed
 public sealed class ZoneWarp(double radius, Func<Brush?> cover) : TimedEffect(30)
 {
     private const double Strip = 7;
+    private Brush? _from;
+    private ImageBrush? _picture;
 
     protected override void Draw(DrawingContext dc, double time)
     {
         var (w, h) = (ActualWidth, ActualHeight);
         var area = new Rect(RenderSize);
-        dc.PushClip(new RectangleGeometry(area, radius, radius));
         var center = h * (0.5 + 0.55 * Math.Sin(time * 0.9)); // The anomaly wanders up and down the tile.
-        if (cover() is { } picture)
+        if (cover() is ImageBrush picture)
         {
+            if (_from != picture || _picture!.Viewport != area)
+            {
+                // Laid out over the whole tile, so any piece of the tile gets its own part of it. Cutting pieces out with clips costs several times as much.
+                _from = picture;
+                _picture = picture.Clone();
+                (_picture.ViewportUnits, _picture.Viewport) = (BrushMappingMode.Absolute, area);
+                _picture.Freeze();
+            }
             for (var y = 0.0; y < h; y += Strip)
             {
                 var near = Math.Exp(-Math.Pow((y - center) / (h * 0.22), 2));
                 var shift = Math.Sin(y * 0.075 + time * 5) * (1.2 + 7 * near);
                 if (Math.Abs(shift) < 0.3) continue;
-                dc.PushClip(new RectangleGeometry(new Rect(0, y, w, Math.Min(Strip, h - y))));
+                var tall = Math.Min(Strip, h - y);
+                var corner = Math.Max(0, radius - Math.Min(y, h - y - tall)); // How far this strip reaches into the round corners.
+                var inset = radius - Math.Sqrt(radius * radius - corner * corner);
+                var (left, right) = (Math.Max(inset, inset - shift), Math.Min(w - inset, w - inset - shift));
                 dc.PushTransform(new TranslateTransform(shift, 0));
-                dc.DrawRectangle(picture, null, area);
-                dc.Pop();
+                dc.DrawRectangle(_picture, null, new Rect(left, y, right - left, tall));
                 dc.Pop();
             }
         }
+        dc.PushClip(new RectangleGeometry(area, radius, radius));
         Wasteland.Lights.Spot(dc, 2, 0.3, new Point(w * (0.5 + 0.2 * Math.Sin(time * 1.3)), center), w * 0.75, h * 0.2);
         dc.Pop();
     }
@@ -92,7 +104,7 @@ public sealed class ZoneGeiger() : TimedEffect(30)
             var x = Hot(time - age * seconds) + spread * w * 0.26;
             if (x < 0 || x > w) continue;
             var height = (3 + 11 * Random(i, life, 4) * (1 - Math.Abs(spread) / 1.5)) * Math.Pow(1 - age, 0.7);
-            dc.DrawLine(new Pen(Wasteland.Lights.Flat(Random(i, life, 5) < 0.25 ? 2 : 0, Math.Pow(1 - age, 2)), 1.6), new Point(x, middle - height), new Point(x, middle + height));
+            dc.DrawRectangle(Wasteland.Lights.Flat(Random(i, life, 5) < 0.25 ? 2 : 0, Math.Pow(1 - age, 2)), null, new Rect(x - 0.8, middle - height, 1.6, height * 2));
         }
     }
 }

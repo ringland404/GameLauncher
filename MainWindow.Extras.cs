@@ -91,7 +91,7 @@ public partial class MainWindow
     /// <summary>The rocket truck, if it is wanted and there is a window to show it in.</summary>
     private Task ShowLaunch()
     {
-        if (!_store.Settings.LaunchAnimation || !IsVisible || WindowState == WindowState.Minimized || !SystemParameters.ClientAreaAnimation) return Task.CompletedTask;
+        if (!_store.Settings.LaunchAnimation || Motion.Off || !IsVisible || WindowState == WindowState.Minimized || !SystemParameters.ClientAreaAnimation) return Task.CompletedTask;
         UnlightTiles();
         return RocketLaunch.PlayAsync(Root);
     }

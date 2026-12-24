@@ -27,7 +27,7 @@ public partial class RandomPick : UserControl
         AnotherButton.Visibility = pool.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
         Visibility = Visibility.Visible;
         GlowHost.Children.Clear();
-        GlowHost.Children.Add(Theming.Current.TileEffect());
+        GlowHost.Children.Add(Theming.Current.LightTile());
         Pick();
         UpdateLayout(); // The first time, the buttons don't exist until this has run.
         PlayButton.Focus();

@@ -64,6 +64,10 @@ public sealed class Theme
     public Func<Func<Brush?>, Effect>? TileOverlay { get; init; }
     /// <summary>The smaller one around its Play button.</summary>
     public required Func<Effect> ButtonEffect { get; init; }
+    /// <summary>The animation for a tile, or a still glow while animations are off.</summary>
+    public Effect LightTile() => Motion.Off ? new StillGlow(radius: 12, reach: 22) : TileEffect();
+    public Effect LightButton() => Motion.Off ? new StillGlow(radius: 19, reach: 9) : ButtonEffect();
+
     /// <summary>The one along the line under the search bar.</summary>
     public required Func<Effect> LineEffect { get; init; }
     /// <summary>Something that lives between the tiles, given the grid and the part of it on screen.</summary>

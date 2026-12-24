@@ -70,9 +70,9 @@ public partial class MainWindow : Window
             _store.Settings.OpenAs = how;
             TrySave();
         };
-        SettingsPage.SmoothAnimationsChanged += on =>
+        SettingsPage.AnimationsChanged += (off, smooth) =>
         {
-            _store.Settings.SmoothAnimations = on;
+            (_store.Settings.NoAnimations, _store.Settings.SmoothAnimations) = (off, smooth);
             TrySave();
             UseTheme(Theming.Current); // Starts its animations again at the new speed.
         };
@@ -316,6 +316,7 @@ public partial class MainWindow : Window
     {
         var oled = _store.Settings.OledMode;
         Motion.Smooth = _store.Settings.SmoothAnimations;
+        Motion.Off = _store.Settings.NoAnimations;
         Theming.Apply(theme, oled);
         GroundGlow.Visibility = oled ? Visibility.Collapsed : Visibility.Visible;
         // Tiles fade out under the search bar. On black a black strip does that for free, but on a picture they have to turn see-through.

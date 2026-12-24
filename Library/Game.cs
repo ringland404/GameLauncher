@@ -103,7 +103,9 @@ public sealed class Settings
     public OpenAs OpenAs { get; set; }
     /// <summary>Quality instead of performance: animations get more frames, which takes more of the processor.</summary>
     public bool SmoothAnimations { get; set; }
-    /// <summary>The rocket truck, when a game starts.</summary>
+    /// <summary>Only the colors, with nothing moving. Goes before the choice above.</summary>
+    public bool NoAnimations { get; set; }
+    /// <summary>The rocket truck, when a game starts. Stays away while animations are off.</summary>
     public bool LaunchAnimation { get; set; } = true;
     /// <summary>Offers notes in the right-click menu. Notes are kept when this is off.</summary>
     public bool ShowNotes { get; set; } = true;

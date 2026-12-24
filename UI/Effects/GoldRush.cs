@@ -13,8 +13,7 @@ internal static class Treasure
     {
         if (size < 0.6 || strength < 0.05) return;
         var wide = Math.Max(0.16, Math.Abs(Math.Cos(turn)));
-        dc.DrawEllipse(Lights.Flat(2, strength), null, at, size * wide, size);
-        dc.DrawEllipse(Lights.Flat(1, strength), null, at, size * wide * 0.8, size * 0.8);
+        Lights.Discs(dc, 0, at, size * wide, size, strength, (2, 1, 1, default), (1, 0.8, 1, default));
         Lights.Spot(dc, 0, strength * (0.4 + 0.6 * Math.Abs(Math.Sin(turn * 2))), at + new Vector(-size * 0.2 * wide, -size * 0.25), size * wide * 0.6, size * 0.55);
     }
 }

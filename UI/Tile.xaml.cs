@@ -131,9 +131,9 @@ public partial class Tile : UserControl
 
         if (lit)
         {
-            GlowHost.Children.Add(_glow = Theming.Current.TileEffect());
-            PlayGlowHost.Children.Add(_playGlow = Theming.Current.ButtonEffect());
-            if (Theming.Current.TileOverlay is { } overlay) OverlayHost.Children.Add(_overlay = overlay(() => Cover.Opacity > 0.5 ? Cover.Background : null));
+            GlowHost.Children.Add(_glow = Theming.Current.LightTile());
+            PlayGlowHost.Children.Add(_playGlow = Theming.Current.LightButton());
+            if (!Motion.Off && Theming.Current.TileOverlay is { } overlay) OverlayHost.Children.Add(_overlay = overlay(() => Cover.Opacity > 0.5 ? Cover.Background : null));
         }
         else
         {

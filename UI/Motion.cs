@@ -6,8 +6,21 @@ namespace GameLauncher.UI;
 /// </summary>
 public static class Motion
 {
+    private static bool _asked, _off;
+
     public static bool Enabled { get; private set; }
     public static event Action<bool>? Changed;
+
+    /// <summary>The user wants no animations at all, so the switch stays off.</summary>
+    public static bool Off
+    {
+        get => _off;
+        set
+        {
+            _off = value;
+            Set(_asked);
+        }
+    }
 
     /// <summary>Quality instead of performance. Animations pick this up when they start.</summary>
     public static bool Smooth { get; set; }
@@ -17,6 +30,8 @@ public static class Motion
 
     public static void Set(bool enabled)
     {
+        _asked = enabled;
+        enabled &= !_off;
         if (Enabled == enabled) return;
         Enabled = enabled;
         Changed?.Invoke(enabled);

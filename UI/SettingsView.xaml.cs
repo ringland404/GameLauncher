@@ -17,7 +17,7 @@ public partial class SettingsView : UserControl
     public event Action<int>? DimTimeChanged;
     public event Action<bool>? OledModeChanged;
     public event Action<bool>? LaunchAnimationChanged;
-    public event Action<bool>? SmoothAnimationsChanged;
+    public event Action<bool, bool>? AnimationsChanged; // Off, and smooth.
     public event Action<OpenAs>? OpenAsChanged;
     public event Action<bool>? ShowNotesChanged;
     public event Action? CustomThemeRequested;
@@ -91,7 +91,13 @@ public partial class SettingsView : UserControl
 
         ShowKeys();
         ShowChoices(DimTimes, "Dim after: ", DimChoices, settings.DimAfterSeconds, seconds => DimTimeChanged?.Invoke(seconds));
-        ShowChoices(AnimationModes, "Animations: ", [("Performance", false), ("Quality", true)], settings.SmoothAnimations, on => SmoothAnimationsChanged?.Invoke(on));
+        ShowChoices(AnimationModes, "Animations: ", [("Performance", (false, false)), ("Quality", (false, true)), ("Off", (true, false))], (settings.NoAnimations, settings.SmoothAnimations && !settings.NoAnimations),
+            choice =>
+            {
+                AnimationsChanged?.Invoke(choice.Item1, choice.Item2);
+                LaunchAnimation.IsEnabled = !choice.Item1;
+            });
+        LaunchAnimation.IsEnabled = !settings.NoAnimations; // The rocket is an animation too.
         ShowChoices(OpenChoices, "Open as: ", [("Normal window", OpenAs.Window), ("Maximized", OpenAs.Maximized), ("Theater", OpenAs.Theater)],
             settings.OpenAs, how => OpenAsChanged?.Invoke(how));
 
@@ -119,8 +125,8 @@ public partial class SettingsView : UserControl
 
     private void OnSectionChecked(object sender, RoutedEventArgs e)
     {
-        if (DataSection is null) return; // Still being built.
-        foreach (var (tab, section) in new[] { (LookTab, LookSection), (GamesTab, GamesSection), (OpeningTab, OpeningSection), (DataTab, DataSection) })
+        if (SystemSection is null) return; // Still being built.
+        foreach (var (tab, section) in new[] { (LookTab, LookSection), (GamesTab, GamesSection), (SystemTab, SystemSection) })
             section.Visibility = tab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         Scroll.ScrollToTop();
     }

@@ -19,16 +19,10 @@ internal static class Star
     /// <summary>A round glow. A color of -1 is white.</summary>
     public static void Glow(DrawingContext dc, int color, double brightness, Point at, double wide, double tall) =>
         Lights.Spot(dc, color < 0 ? Colors.Length : color, brightness, at, wide, tall);
+
     /// <summary>A four-pointed glint: a soft glow, two crossed slivers of light and a white heart.</summary>
-    public static void Draw(DrawingContext dc, Point at, double size, double random, double brightness)
-    {
-        if (size < 0.4 || brightness < 0.05) return;
-        var color = (int)(random * Colors.Length) % Colors.Length;
-        Glow(dc, color, brightness * 0.6, at, size * 1.3, size * 1.3);
-        Glow(dc, color, brightness, at, size * 2.3, size * 0.3);
-        Glow(dc, color, brightness, at, size * 0.3, size * 2.3);
-        Glow(dc, -1, brightness, at, size * 0.5, size * 0.5);
-    }
+    public static void Draw(DrawingContext dc, Point at, double size, double random, double brightness) =>
+        Lights.Star(dc, (int)(random * Colors.Length) % Colors.Length, at, size, brightness);
 }
 
 /// <summary>Many-colored stars that flicker into life around the edge and drift outward, with small novas going off between them.</summary>
@@ -135,7 +129,7 @@ public sealed class NovaComet() : TimedEffect(30)
 }
 
 /// <summary>A dim star field that drifts behind the grid. It always moves, so no star stays on one pixel.</summary>
-public sealed class NovaSky() : TimedEffect(8)
+public sealed class NovaSky() : TimedEffect(10)
 {
     private const int Stars = 110;
 

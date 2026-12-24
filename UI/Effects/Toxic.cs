@@ -165,7 +165,7 @@ public sealed class ToxicTrail() : TimedEffect(30)
 }
 
 /// <summary>A faint green haze creeping along the bottom of the window.</summary>
-public sealed class ToxicHaze() : TimedEffect(8)
+public sealed class ToxicHaze() : TimedEffect(10)
 {
     private const int Puffs = 11;
 

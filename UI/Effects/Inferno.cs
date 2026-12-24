@@ -83,7 +83,7 @@ public sealed class InfernoFuse() : TimedEffect(30)
 }
 
 /// <summary>A faint bed of coals along the bottom of the window. Each one swells, fades and comes back somewhere else.</summary>
-public sealed class InfernoCoals() : TimedEffect(8)
+public sealed class InfernoCoals() : TimedEffect(10)
 {
     protected override void Draw(DrawingContext dc, double time)
     {

@@ -26,6 +26,9 @@ public abstract class Effect : FrameworkElement
     /// <summary>How long <see cref="Leave"/> takes.</summary>
     protected virtual Duration LeaveTime => FadeTime;
 
+    /// <summary>Whether it may be on screen now.</summary>
+    protected virtual bool Runs => Motion.Enabled;
+
     protected abstract void Start();
     protected abstract void Stop();
 
@@ -48,10 +51,10 @@ public abstract class Effect : FrameworkElement
             End(); // On a page that isn't showing: no need to fade, just stop.
             return;
         }
-        var enabled = Motion.Enabled;
+        var enabled = Runs;
         var fade = new DoubleAnimation(enabled ? 1 : 0, FadeTime);
         if (enabled) Begin();
-        else fade.Completed += (_, _) => { if (!Motion.Enabled) End(); };
+        else fade.Completed += (_, _) => { if (!Runs) End(); };
         BeginAnimation(OpacityProperty, fade);
     }
 

@@ -80,7 +80,7 @@ public sealed class BloodFlight() : TimedEffect(30)
 }
 
 /// <summary>A dim red moon that slowly crosses the window, above a bank of mist.</summary>
-public sealed class BloodMoonRise() : TimedEffect(8)
+public sealed class BloodMoonRise() : TimedEffect(10)
 {
     private const double SecondsPerCrossing = 260;
     private static readonly (double X, double Y, double Size)[] Craters = [(-0.35, -0.25, 0.24), (0.3, 0.1, 0.32), (-0.1, 0.45, 0.18), (0.25, -0.5, 0.15), (-0.55, 0.25, 0.13)];

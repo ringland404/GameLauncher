@@ -4,10 +4,9 @@
   <DockPanel KeyboardNavigation.DirectionalNavigation="Contained">
     <!-- One section at a time, so none of them needs much scrolling -->
     <WrapPanel x:Name="Sections" DockPanel.Dock="Top" Margin="52,0,36,12">
-        <RadioButton x:Name="LookTab" Style="{StaticResource NavItem}" Content="Look" IsChecked="True" Checked="OnSectionChecked"/>
+        <RadioButton x:Name="LookTab" Style="{StaticResource NavItem}" Content="Appearance" IsChecked="True" Checked="OnSectionChecked"/>
         <RadioButton x:Name="GamesTab" Style="{StaticResource NavItem}" Content="Games" Checked="OnSectionChecked"/>
-        <RadioButton x:Name="OpeningTab" Style="{StaticResource NavItem}" Content="Opening and closing" Checked="OnSectionChecked"/>
-        <RadioButton x:Name="DataTab" Style="{StaticResource NavItem}" Content="Keys and reset" Checked="OnSectionChecked"/>
+        <RadioButton x:Name="SystemTab" Style="{StaticResource NavItem}" Content="System" Checked="OnSectionChecked"/>
     </WrapPanel>
     <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" Focusable="False">
       <Grid>
@@ -38,7 +37,7 @@
 
             <TextBlock Text="Animations" Margin="0,30,0,8" FontFamily="{StaticResource Display}" FontSize="22" Foreground="{DynamicResource SoftText}"/>
             <WrapPanel x:Name="AnimationModes"/>
-            <TextBlock Text="Performance is easy on the battery. Quality makes tiles and backgrounds move more smoothly, and uses a little more of your PC." Margin="0,2,0,8" MaxWidth="560" HorizontalAlignment="Left" TextWrapping="Wrap"
+            <TextBlock Text="Performance is easy on the battery. Quality makes tiles and backgrounds move more smoothly, and uses a little more of your PC. Off keeps the theme's colors, with nothing moving." Margin="0,2,0,8" MaxWidth="560" HorizontalAlignment="Left" TextWrapping="Wrap"
                        FontFamily="{StaticResource Body}" FontSize="13.5" Foreground="{DynamicResource MutedText}"/>
             <CheckBox x:Name="LaunchAnimation" Style="{StaticResource PickRow}" Margin="-12,0,0,2" MaxWidth="560" HorizontalAlignment="Left"
                       Click="OnLaunchAnimationClick" AutomationProperties.Name="Rocket launch animation">
@@ -123,7 +122,7 @@
             <StackPanel x:Name="Removed" Width="520" HorizontalAlignment="Left"/>
           </StackPanel>
 
-          <StackPanel x:Name="OpeningSection" Visibility="Collapsed">
+          <StackPanel x:Name="SystemSection" Visibility="Collapsed">
             <TextBlock Text="Open the launcher as" Margin="0,0,0,8" FontFamily="{StaticResource Display}" FontSize="22" Foreground="{DynamicResource SoftText}"/>
             <WrapPanel x:Name="OpenChoices"/>
             <TextBlock Text="Every time it opens, from the tray as well. Theater is the full-screen look, and Esc leaves it." Margin="0,2,0,0" MaxWidth="560" HorizontalAlignment="Left" TextWrapping="Wrap"
@@ -146,10 +145,8 @@
                                FontSize="12.5" TextWrapping="Wrap" Foreground="{DynamicResource MutedText}"/>
                 </StackPanel>
             </CheckBox>
-          </StackPanel>
 
-          <StackPanel x:Name="DataSection" Visibility="Collapsed">
-            <TextBlock Text="API keys" FontFamily="{StaticResource Display}" FontSize="22" Foreground="{DynamicResource SoftText}"/>
+            <TextBlock Text="API keys" Margin="0,30,0,0" FontFamily="{StaticResource Display}" FontSize="22" Foreground="{DynamicResource SoftText}"/>
             <TextBlock x:Name="KeyNote" Margin="0,8,0,0" MaxWidth="560" HorizontalAlignment="Left" TextWrapping="Wrap"
                        FontFamily="{StaticResource Body}" FontSize="13.5" Foreground="{DynamicResource MutedText}"/>
             <Button x:Name="DeleteKey" Style="{StaticResource ChipButton}" Content="Delete SteamGridDB key…" HorizontalAlignment="Left" Margin="0,14,0,0" Click="OnDeleteKeyClick"/>

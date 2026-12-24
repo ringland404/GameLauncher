@@ -7,9 +7,9 @@ namespace GameLauncher.UI.Effects;
 /// <summary>Loose characters. Each is painted once per brightness and then stamped, which is far cheaper than drawing text every frame.</summary>
 internal static class Glyphs
 {
-    private const string Characters = "0123456789ABCDEF<>[]{}()/*+-=;:#$%&?!";
+    private const string Characters = "01";
     private const int Levels = 6, Pixels = 30; // The last level is the pale one in front.
-    private static readonly Lights Amber = new(Color.FromRgb(0xFF, 0xA8, 0x10), Color.FromRgb(0xFF, 0xE8, 0xB8));
+    private static readonly Lights Greens = new(Color.FromRgb(0x00, 0xF0, 0x50), Color.FromRgb(0xD8, 0xFF, 0xE4));
     private static readonly Typeface Face = new(new FontFamily("Cascadia Mono, Consolas, Courier New"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
     private static readonly BitmapSource?[] Painted = new BitmapSource?[Characters.Length * Levels];
 
@@ -26,7 +26,7 @@ internal static class Glyphs
 
     private static BitmapSource Paint(char letter, int level)
     {
-        var brush = level == Levels - 1 ? Amber.Flat(1, 1) : Amber.Flat(0, (level + 1.0) / (Levels - 1));
+        var brush = level == Levels - 1 ? Greens.Flat(1, 1) : Greens.Flat(0, (level + 1.0) / (Levels - 1));
         var text = new FormattedText(letter.ToString(), System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Face, Pixels * 0.8, brush, 1);
         var drawing = new DrawingVisual();
         using (var dc = drawing.RenderOpen()) dc.DrawText(text, new Point((Pixels / 2 - text.Width) / 2, (Pixels - text.Height) / 2));
@@ -36,13 +36,13 @@ internal static class Glyphs
         return picture;
     }
 
-    public static void Glow(DrawingContext dc, Point at, double wide, double tall, double strength) => Amber.Spot(dc, 0, strength, at, wide, tall);
-    public static void Block(DrawingContext dc, Rect area, double strength) => dc.DrawRectangle(Amber.Flat(0, strength), null, area);
+    public static void Glow(DrawingContext dc, Point at, double wide, double tall, double strength) => Greens.Spot(dc, 0, strength, at, wide, tall);
+    public static void Block(DrawingContext dc, Rect area, double strength) => dc.DrawRectangle(Greens.Flat(0, strength), null, area);
 }
 /// <summary>Characters falling past a box on all sides. The box itself hides the ones behind it.</summary>
-public sealed class TerminalRain(double radius, double reach, double size) : TimedEffect(14)
+public sealed class TerminalRain(double radius, double reach, double size) : TimedEffect(15)
 {
-    private static readonly GradientStopCollection EdgeColors = Lights.Ring(1, Color.FromRgb(0x5A, 0x34, 0x00), Color.FromRgb(0xFF, 0xA8, 0x10), Color.FromRgb(0xFF, 0xDC, 0x90), Color.FromRgb(0x6A, 0x3C, 0x00));
+    private static readonly GradientStopCollection EdgeColors = Lights.Ring(1, Color.FromRgb(0x00, 0x48, 0x18), Color.FromRgb(0x00, 0xF0, 0x50), Color.FromRgb(0xB0, 0xFF, 0xC8), Color.FromRgb(0x00, 0x48, 0x18));
 
     protected override void Draw(DrawingContext dc, double time)
     {
@@ -70,7 +70,7 @@ public sealed class TerminalRain(double radius, double reach, double size) : Tim
 }
 
 /// <summary>A cursor typing its way along the line. It stops to blink now and then, and what it typed fades behind it.</summary>
-public sealed class TerminalCursor() : TimedEffect(20)
+public sealed class TerminalCursor() : TimedEffect(15)
 {
     private const double Size = 12, Wide = 8, PerSecond = 15;
 

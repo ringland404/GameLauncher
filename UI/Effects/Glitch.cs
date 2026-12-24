@@ -17,7 +17,7 @@ internal static class Signal
 }
 
 /// <summary>A box's outline split into red and cyan, which jump apart in bursts and throw off blocks of noise.</summary>
-public sealed class GlitchFrame(double radius, double reach, int blocks) : TimedEffect(24)
+public sealed class GlitchFrame(double radius, double reach, int blocks) : TimedEffect(30)
 {
     protected override void Draw(DrawingContext dc, double time)
     {
@@ -45,7 +45,7 @@ public sealed class GlitchFrame(double radius, double reach, int blocks) : Timed
 }
 
 /// <summary>Tears a cover: slices of it jump sideways with a red and a cyan edge, under scan lines that roll down it.</summary>
-public sealed class GlitchCover(double radius, Func<Brush?> cover) : TimedEffect(24)
+public sealed class GlitchCover(double radius, Func<Brush?> cover) : TimedEffect(30)
 {
     private const double LineGap = 4;
     private static readonly Brush ScanLines = MakeScanLines();

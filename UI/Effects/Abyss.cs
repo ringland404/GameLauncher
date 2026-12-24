@@ -13,8 +13,11 @@ internal static class Sea
     public static void Bubble(DrawingContext dc, Point at, double size, double strength)
     {
         if (size < 0.5 || strength < 0.05) return;
-        dc.DrawEllipse(null, new Pen(Lights.Flat(1, strength * 0.75), 1), at, size, size);
-        dc.DrawEllipse(Lights.Flat(0, strength), null, at + new Vector(-size * 0.35, -size * 0.4), size * 0.2, size * 0.2);
+        // The shell is always one pixel thick, so there is a picture for every half pixel of size.
+        var step = Math.Max(1, (int)Math.Round(size * 2));
+        var half = 1.0 / step; // Half the shell, as a share of the size.
+        var full = size * (1 + half);
+        Lights.Discs(dc, step, at, full, full, strength, (1, 1, 0.75, default), (1, -(1 - half) / (1 + half), 0, default), (0, 0.2 / (1 + half), 1, new(-0.35 / (1 + half), -0.4 / (1 + half))));
     }
 }
 
@@ -70,7 +73,7 @@ public sealed class AbyssCurrent() : TimedEffect(30)
 }
 
 /// <summary>Plankton in dark water. Now and then a jellyfish drifts by.</summary>
-public sealed class AbyssDeep() : TimedEffect(12)
+public sealed class AbyssDeep() : TimedEffect(15)
 {
     private const double SecondsPerVisit = 40;
 
