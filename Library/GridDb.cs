@@ -26,13 +26,9 @@ public sealed class GridDb : IDisposable
     private const string Filters = "dimensions=600x900,342x482,660x930&types=static&mimes=image/png,image/jpeg&nsfw=false&humor=false";
 
     private readonly string _key;
-    private readonly HttpClient _http;
+    private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(25) };
 
-    public GridDb(string key, HttpMessageHandler? handler = null)
-    {
-        _key = key;
-        _http = new HttpClient(handler ?? new HttpClientHandler()) { Timeout = TimeSpan.FromSeconds(25) };
-    }
+    public GridDb(string key) => _key = key;
 
     public async Task<List<GridGame>> SearchAsync(string title, CancellationToken cancel)
     {

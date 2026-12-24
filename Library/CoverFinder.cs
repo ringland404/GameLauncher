@@ -1,4 +1,3 @@
-using System.Net.Http;
 using System.Text.Json;
 
 namespace GameLauncher.Library;
@@ -7,14 +6,10 @@ namespace GameLauncher.Library;
 /// Downloads tall covers from Steam's public store for games that have none on this PC.
 /// Needs no account or key. Only used while something is missing, then disposed.
 /// </summary>
-public sealed class CoverFinder : SteamStore
+public sealed class CoverFinder(string folder) : SteamStore
 {
     private const string Pictures = "https://shared.steamstatic.com/store_item_assets/";
     private static readonly TimeSpan RetryAfter = TimeSpan.FromDays(7);
-
-    private readonly string _folder;
-
-    public CoverFinder(string folder, HttpMessageHandler? handler = null) : base(handler) => _folder = folder;
 
     /// <summary>True for a game with no cover that hasn't been looked up in the last week.</summary>
     public static bool IsNeeded(Game game) =>
@@ -80,8 +75,8 @@ public sealed class CoverFinder : SteamStore
             if (!response.IsSuccessStatusCode
                 || response.Content.Headers.ContentType?.MediaType?.StartsWith("image/", StringComparison.Ordinal) != true) return null;
 
-            Directory.CreateDirectory(_folder);
-            var path = Path.Combine(_folder, appId + ".jpg");
+            Directory.CreateDirectory(folder);
+            var path = Path.Combine(folder, appId + ".jpg");
             await File.WriteAllBytesAsync(path + ".tmp", await response.Content.ReadAsByteArrayAsync());
             File.Move(path + ".tmp", path, overwrite: true);
             return path;

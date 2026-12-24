@@ -1,7 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Shapes;
 using GameLauncher.Input;
 using Path = System.Windows.Shapes.Path;
 

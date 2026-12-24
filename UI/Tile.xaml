@@ -20,6 +20,9 @@
         <!-- Covers rest slightly darkened and light up on hover -->
         <Border x:Name="RestShade" CornerRadius="12" Background="Black" Opacity="0.18" IsHitTestVisible="False"/>
 
+        <!-- For themes that do something to the cover itself -->
+        <Grid x:Name="OverlayHost" IsHitTestVisible="False"/>
+
         <Border x:Name="MissingBadge" Visibility="Collapsed" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top"
                 Margin="9,9,0,0" Padding="8,2,8,3" CornerRadius="9" Background="#B0000000">
             <TextBlock Text="Missing" FontFamily="{StaticResource Body}" FontSize="11.5" Foreground="{DynamicResource MutedText}"/>

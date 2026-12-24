@@ -37,7 +37,7 @@ public partial class App : Application
         window.Closed += (_, _) => Shutdown();
         SessionEnding += (_, _) => window.PrepareToExit(); // Windows is shutting down, so don't hide in the tray.
         if (e.Args.Contains(Platform.Startup.TrayArgument)) window.StartInTray();
-        else window.Show();
+        else window.Open();
 
         ThreadPool.RegisterWaitForSingleObject(_showSignal,
             (_, _) => Dispatcher.BeginInvoke(window.Restore), null, Timeout.Infinite, executeOnlyOnce: false);

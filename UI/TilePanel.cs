@@ -14,7 +14,7 @@ public sealed class TilePanel : Panel
     public int Rows { get; private set; }
     public Size TileSize { get; private set; }
 
-    private (int Columns, Size Tile) Layout(double width)
+    private static (int Columns, Size Tile) Layout(double width)
     {
         if (double.IsInfinity(width)) width = 1000;
         var columns = Math.Max(1, (int)((width + Gap) / (MinTileWidth + Gap)));

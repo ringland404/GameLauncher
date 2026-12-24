@@ -10,7 +10,7 @@ namespace GameLauncher.UI.Effects;
 internal static class Rainbow
 {
     private const int Steps = 72;
-    private static readonly Brush?[] Wheel = new Brush?[Steps * 3];
+    private static readonly Brush?[] Wheel = new Brush?[Steps * 2];
 
     /// <param name="hue">0 to 1 is once around the wheel. Any number works.</param>
     public static Color Color(double hue, double saturation = 0.85, double value = 1)
@@ -42,11 +42,17 @@ internal static class Rainbow
         return brush;
     }
 
-    public static GradientStopCollection Stops(double alpha, double shift = 0) => new(Enumerable.Range(0, 7).Select(i =>
+    /// <summary>The whole wheel in one gradient, to make once and share.</summary>
+    public static GradientStopCollection Stops(double alpha)
     {
-        var c = Color(i / 6.0 + shift);
-        return new GradientStop(System.Windows.Media.Color.FromArgb((byte)(255 * alpha), c.R, c.G, c.B), i / 6.0);
-    }));
+        var stops = new GradientStopCollection(Enumerable.Range(0, 7).Select(i =>
+        {
+            var c = Color(i / 6.0);
+            return new GradientStop(System.Windows.Media.Color.FromArgb((byte)(255 * alpha), c.R, c.G, c.B), i / 6.0);
+        }));
+        stops.Freeze();
+        return stops;
+    }
 }
 
 /// <summary>
@@ -106,16 +112,18 @@ public sealed class RainbowBrushes
 /// <summary>A ring of every color turning around a tile or button.</summary>
 public sealed class RainbowGlow(double radius, double reach) : TimedEffect(30)
 {
+    private static readonly GradientStopCollection EdgeColors = Rainbow.Stops(1), EdgeGlow = Rainbow.Stops(0.13);
+
     protected override void Draw(DrawingContext dc, double time)
     {
         var turns = time / 4;
-        var layers = 5;
+        const int layers = 5;
         for (var i = layers; i > 0; i--)
         {
             var width = reach * i / layers;
-            DrawTurningEdge(dc, RenderSize, radius, turns, Rainbow.Stops(0.13), width);
+            DrawTurningEdge(dc, RenderSize, radius, turns, EdgeGlow, width);
         }
-        DrawTurningEdge(dc, RenderSize, radius, turns, Rainbow.Stops(1), 2.5);
+        DrawTurningEdge(dc, RenderSize, radius, turns, EdgeColors, 2.5);
     }
 }
 
@@ -170,8 +178,8 @@ public sealed class RainbowLogo() : TimedEffect(10)
 }
 
 /// <summary>
-/// The snake from the game, loose in the library. It crawls through the gaps between all of the tiles, always on its
-/// way to the next snack, and grows as it eats. <see cref="GutterSnake"/> does the thinking; this only draws it.
+/// The snake from the game, loose in the library. It starts small, crawls through the gaps between all of the
+/// tiles on its way to the next snack, grows as it eats, and never crosses itself. <see cref="GutterSnake"/> does the thinking; this only draws it.
 /// </summary>
 public sealed class RainbowCrawler(TilePanel tiles, ScrollViewerView view) : TimedEffect(30)
 {
@@ -201,7 +209,7 @@ public sealed class RainbowCrawler(TilePanel tiles, ScrollViewerView view) : Tim
         {
             var (x, y) = spots[i];
             if (y < top - 20 || y > bottom + 20) continue;
-            var size = 12 * Math.Min(1, (spots.Count - i + 2) / 11.0); // Thins out toward the tail.
+            var size = 12 * Math.Min(1, (spots.Count - i + 2) / Math.Min(11.0, spots.Count + 1)); // Thins out toward the tail.
             // A bulge travels down the body after each snack.
             var swallowed = i * Part - _snake.SinceSnack * 420;
             size *= 1 + 0.35 * Math.Exp(-swallowed * swallowed / 900);

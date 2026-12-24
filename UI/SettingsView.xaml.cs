@@ -17,6 +17,8 @@ public partial class SettingsView : UserControl
     public event Action<int>? DimTimeChanged;
     public event Action<bool>? OledModeChanged;
     public event Action<bool>? LaunchAnimationChanged;
+    public event Action<bool>? SmoothAnimationsChanged;
+    public event Action<OpenAs>? OpenAsChanged;
     public event Action<bool>? ShowNotesChanged;
     public event Action? CustomThemeRequested;
     public event Action<Game>? OpenFolderRequested;
@@ -25,7 +27,10 @@ public partial class SettingsView : UserControl
     public event Action<string, bool>? CategoryTabChanged;
     public event Action<string>? CategoryAdded;
     public event Action<string>? CategoryDeleteRequested;
-    public event Action<string>? StartupFailed;
+    public event Action<string>? NoticeRequested;
+    public event Action<List<string>>? FavoriteThemesChanged;
+    /// <summary>The list of all themes was opened or closed.</summary>
+    public event Action? PageChanged;
     public event Action? DeleteKeyRequested;
     public event Action? ResetRequested;
 
@@ -36,11 +41,18 @@ public partial class SettingsView : UserControl
     private readonly Dictionary<Game, long?> _sizes = [];
     private CancellationTokenSource? _measuring;
     private bool _sizesByName;
+    private Settings _settings = new();
 
     public SettingsView()
     {
         InitializeComponent();
-        IsVisibleChanged += (_, _) => { if (!IsVisible) CloseSizes(); };
+        IsVisibleChanged += (_, _) =>
+        {
+            if (IsVisible) return;
+            CloseSizes();
+            CloseThemes();
+            LookTab.IsChecked = true;
+        };
         foreach (var (text, byName) in new[] { ("Largest first", false), ("A–Z", true) })
         {
             var choice = new RadioButton { Style = (Style)FindResource("Chip"), Content = text, IsChecked = !byName };
@@ -53,39 +65,144 @@ public partial class SettingsView : UserControl
     public ScrollViewer Scroller => Scroll;
 
     /// <summary>For the controller: starts at the theme in use.</summary>
-    public void FocusFirst() =>
-        (Themes.Children.OfType<RadioButton>().FirstOrDefault(c => c.IsChecked == true) ?? Themes.Children[0]).Focus();
+    public void FocusFirst()
+    {
+        if (!OnThemes && LookTab.IsChecked != true)
+        {
+            Sections.Children.OfType<RadioButton>().First(t => t.IsChecked == true).Focus();
+            return;
+        }
+        var cards = (OnThemes ? AllThemes : Themes).Children.OfType<RadioButton>().ToList();
+        (cards.Find(c => c.IsChecked == true) ?? (Control?)cards.FirstOrDefault() ?? AllThemesButton).Focus();
+    }
 
     public void Show(Settings settings, IEnumerable<Game> games, IEnumerable<Game> removed)
     {
         CloseSizes();
+        _settings = settings;
         _games = [.. games];
         LaunchAnimation.IsChecked = settings.LaunchAnimation;
         ShowNotes.IsChecked = settings.ShowNotes;
-        CustomTheme.Content = settings.CustomColors is null ? "Make your own theme…" : "Change your own theme…";
+        CustomTheme.Content = CustomThemeToo.Content = settings.CustomColors is null ? "Make your own theme…" : "Change your own theme…";
         CloseToTray.IsChecked = settings.CloseToTray;
         StartWithWindows.IsChecked = Startup.Enabled;
         OledMode.IsChecked = settings.OledMode;
         ShowCategories(settings);
 
         ShowKeys();
-        DimTimes.Children.Clear();
-        foreach (var (text, seconds) in DimChoices)
-        {
-            var choice = new RadioButton { Style = (Style)FindResource("Chip"), Content = text, IsChecked = settings.DimAfterSeconds == seconds };
-            AutomationProperties.SetName(choice, "Dim after: " + text);
-            choice.Checked += (_, _) => DimTimeChanged?.Invoke(seconds);
-            DimTimes.Children.Add(choice);
-        }
+        ShowChoices(DimTimes, "Dim after: ", DimChoices, settings.DimAfterSeconds, seconds => DimTimeChanged?.Invoke(seconds));
+        ShowChoices(AnimationModes, "Animations: ", [("Performance", false), ("Quality", true)], settings.SmoothAnimations, on => SmoothAnimationsChanged?.Invoke(on));
+        ShowChoices(OpenChoices, "Open as: ", [("Normal window", OpenAs.Window), ("Maximized", OpenAs.Maximized), ("Theater", OpenAs.Theater)],
+            settings.OpenAs, how => OpenAsChanged?.Invoke(how));
 
-        Themes.Children.Clear();
-        foreach (var theme in Theming.Available(settings)) Themes.Children.Add(ThemeCard(theme));
+        ShowThemes();
 
         Removed.Children.Clear();
         foreach (var game in removed.OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase)) Removed.Children.Add(RemovedRow(game));
         RemovedNote.Text = Removed.Children.Count == 0
             ? "Games you remove from the launcher are listed here, so you can bring them back."
             : "These are only hidden from the launcher. Their files are still on your PC.";
+    }
+
+    /// <summary>A row of chips, of which one is chosen.</summary>
+    private void ShowChoices<T>(Panel row, string spoken, (string Text, T Value)[] choices, T chosen, Action<T> choose)
+    {
+        row.Children.Clear();
+        foreach (var (text, value) in choices)
+        {
+            var choice = new RadioButton { Style = (Style)FindResource("Chip"), Content = text, IsChecked = Equals(value, chosen) };
+            AutomationProperties.SetName(choice, spoken + text);
+            choice.Checked += (_, _) => choose(value);
+            row.Children.Add(choice);
+        }
+    }
+
+    private void OnSectionChecked(object sender, RoutedEventArgs e)
+    {
+        if (DataSection is null) return; // Still being built.
+        foreach (var (tab, section) in new[] { (LookTab, LookSection), (GamesTab, GamesSection), (OpeningTab, OpeningSection), (DataTab, DataSection) })
+            section.Visibility = tab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        Scroll.ScrollToTop();
+    }
+
+    // ---- Themes ---------------------------------------------------------------------------------
+
+    /// <summary>True while the list of all themes is open instead of the settings themselves.</summary>
+    public bool OnThemes => ThemesPage.Visibility == Visibility.Visible;
+
+    private void ShowThemes()
+    {
+        var favorites = Theming.Favorites(_settings);
+        if (OnThemes)
+        {
+            AllThemes.Children.Clear();
+            foreach (var theme in Theming.Available(_settings)) AllThemes.Children.Add(ThemeCard(theme, withStar: true));
+            ShowFavoritesNote(favorites.Count);
+            return;
+        }
+        AllThemes.Children.Clear();
+        Themes.Children.Clear();
+        foreach (var theme in favorites) Themes.Children.Add(ThemeCard(theme));
+        ShowThemeNote();
+    }
+
+    /// <summary>Names the theme in use when it has no card on this page.</summary>
+    private void ShowThemeNote()
+    {
+        var shown = Themes.Children.OfType<RadioButton>().Any(c => c.IsChecked == true);
+        ThemeNote.Text = shown ? "" : $"In use: {Theming.Current.Name}";
+        ThemeNote.Visibility = shown ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void ShowFavoritesNote(int count) =>
+        FavoritesNote.Text = $"Star up to {Settings.MostFavoriteThemes} favorites to keep them on the settings page. You have {count} of {Settings.MostFavoriteThemes}.";
+
+    private void OnAllThemesClick(object sender, RoutedEventArgs e) => TurnTo(themes: true);
+    private void OnThemesBackClick(object sender, RoutedEventArgs e) => CloseThemes();
+
+    /// <summary>Goes back to the settings. Returns false if they were already open.</summary>
+    public bool CloseThemes()
+    {
+        if (!OnThemes) return false;
+        TurnTo(themes: false);
+        return true;
+    }
+
+    private void TurnTo(bool themes)
+    {
+        var hadKeyboard = IsKeyboardFocusWithin;
+        ThemesPage.Visibility = themes ? Visibility.Visible : Visibility.Collapsed;
+        MainPage.Visibility = Sections.Visibility = themes ? Visibility.Collapsed : Visibility.Visible;
+        ShowThemes();
+        Scroll.ScrollToTop();
+        PageChanged?.Invoke();
+        if (!hadKeyboard) return;
+        UpdateLayout(); // New cards can't take the keyboard before they exist.
+        FocusFirst();
+    }
+
+    /// <summary>For the controller: adds or removes the theme it is on.</summary>
+    public void ToggleFavorite()
+    {
+        if (OnThemes && Keyboard.FocusedElement is RadioButton { Tag: Action toggle }) toggle();
+    }
+
+    /// <summary>Returns whether the theme is a favorite now.</summary>
+    private bool ToggleFavorite(Theme theme)
+    {
+        var ids = Theming.Favorites(_settings).Select(t => t.Id).ToList();
+        if (!ids.Remove(theme.Id))
+        {
+            if (ids.Count >= Settings.MostFavoriteThemes)
+            {
+                NoticeRequested?.Invoke($"You already have {Settings.MostFavoriteThemes} favorite themes. Take the star off one of them first.");
+                return false;
+            }
+            ids.Add(theme.Id);
+        }
+        FavoriteThemesChanged?.Invoke(ids);
+        ShowFavoritesNote(ids.Count);
+        return ids.Contains(theme.Id);
     }
 
     // ---- Disk space -----------------------------------------------------------------------------
@@ -247,13 +364,14 @@ public partial class SettingsView : UserControl
         }
         catch (Exception x) when (x is UnauthorizedAccessException or System.Security.SecurityException or IOException)
         {
-            StartupFailed?.Invoke("Windows didn't allow that change. " + x.Message);
+            NoticeRequested?.Invoke("Windows didn't allow that change. " + x.Message);
         }
         StartWithWindows.IsChecked = Startup.Enabled;
     }
 
     /// <summary>A preview in the theme's own colors, which plays its animation while hovered.</summary>
-    private RadioButton ThemeCard(Theme theme)
+    /// <param name="withStar">Adds the star that makes it a favorite.</param>
+    private RadioButton ThemeCard(Theme theme, bool withStar = false)
     {
         var glow = new Grid();
         var label = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(18, 0, 18, 16) };
@@ -267,6 +385,8 @@ public partial class SettingsView : UserControl
 
         var face = new Grid();
         face.Children.Add(new Border { CornerRadius = new CornerRadius(12), Background = theme.Brushes["CardFill"] });
+        var overlay = new Grid();
+        face.Children.Add(overlay);
         face.Children.Add(swatch);
         face.Children.Add(label);
         var content = new Grid();
@@ -278,22 +398,68 @@ public partial class SettingsView : UserControl
             Style = (Style)FindResource("ThemeCard"), Width = 250, Height = 150, Content = content, IsChecked = theme.Id == Theming.Current.Id,
         };
         AutomationProperties.SetName(card, theme.Name);
-        card.Checked += (_, _) => ThemeChosen?.Invoke(theme);
+        card.Checked += (_, _) =>
+        {
+            ThemeChosen?.Invoke(theme);
+            if (!OnThemes) ShowThemeNote();
+        };
+        if (withStar) AddStar(theme, card, face);
 
-        Effect? playing = null;
+        Effect? playing = null, over = null;
         void Preview(bool on)
         {
-            if (on && playing is null) glow.Children.Add(playing = theme.TileEffect());
+            if (on && playing is null)
+            {
+                glow.Children.Add(playing = theme.TileEffect());
+                if (theme.TileOverlay is { } make) overlay.Children.Add(over = make(() => theme.Brushes["CardFill"]));
+            }
             else if (!on && playing is { } leaving)
             {
                 playing = null;
                 leaving.Leave(() => glow.Children.Remove(leaving));
+                if (over is not { } old) return;
+                over = null;
+                old.Leave(() => overlay.Children.Remove(old));
             }
         }
         card.MouseEnter += (_, _) => { Panel.SetZIndex(card, 1); Preview(true); };
         card.MouseLeave += (_, _) => { Panel.SetZIndex(card, 0); Preview(false); };
         return card;
     }
+
+    private void AddStar(Theme theme, RadioButton card, Grid face)
+    {
+        var sign = new System.Windows.Shapes.Path
+        {
+            Data = Star, Stretch = Stretch.Uniform, Width = 19, Height = 18, StrokeThickness = 1.4, StrokeLineJoin = PenLineJoin.Round, Stroke = theme.Brushes["SoftText"],
+        };
+        // Keys and controllers use the card itself, so the arrow keys don't have to pass every star too.
+        var star = new Button
+        {
+            Style = (Style)FindResource("QuietButton"), Content = sign, Focusable = false, Height = 38, Padding = new Thickness(10, 0, 10, 0),
+            HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 8, 9),
+        };
+        void Show(bool favorite)
+        {
+            sign.Fill = favorite ? theme.Brushes["SoftText"] : Brushes.Transparent;
+            star.ToolTip = favorite ? "Remove from favorites (F)" : "Add to favorites (F)";
+            AutomationProperties.SetName(star, (favorite ? "Remove from favorites: " : "Add to favorites: ") + theme.Name);
+            AutomationProperties.SetHelpText(card, favorite ? "Favorite. Press F to remove." : "Press F to make it a favorite.");
+        }
+        void Toggle() => Show(ToggleFavorite(theme));
+        Show(Theming.Favorites(_settings).Exists(t => t.Id == theme.Id));
+        star.Click += (_, _) => Toggle();
+        card.Tag = (Action)Toggle;
+        card.KeyDown += (_, e) =>
+        {
+            if (e.Key != Key.F || Keyboard.Modifiers != ModifierKeys.None) return;
+            Toggle();
+            e.Handled = true;
+        };
+        face.Children.Add(star);
+    }
+
+    private static readonly Geometry Star = Geometry.Parse("M10,0 L12.9,6.3 L19.8,7.1 L14.7,11.8 L16.1,18.6 L10,15.2 L3.9,18.6 L5.3,11.8 L0.2,7.1 L7.1,6.3 Z");
 
     private DockPanel RemovedRow(Game game)
     {

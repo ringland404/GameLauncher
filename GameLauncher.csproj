@@ -10,7 +10,7 @@
     <AssemblyName>GameLauncher</AssemblyName>
     <RootNamespace>GameLauncher</RootNamespace>
     <Version>1.0.1</Version>
-    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <ApplicationIcon>Assets\icon-sunset.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
@@ -35,7 +35,7 @@
 
   <ItemGroup>
     <Using Include="System.IO" />
-    <!-- One set per theme. app.ico is the file's own icon, which Windows can't change while running. -->
+    <!-- One set per theme. The .exe itself always shows the first one, because Windows can't change that while running. -->
     <Resource Include="Assets\logo-*.png;Assets\tray-*.png;Assets\icon-*.ico;Assets\rainbow-*.png" />
     <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" />
   </ItemGroup>

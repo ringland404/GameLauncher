@@ -40,7 +40,7 @@ public sealed class SunsetGlow : Effect
                 BeginTime = -_lap * i / _lights.Length, // Start on opposite sides.
                 RepeatBehavior = RepeatBehavior.Forever,
             };
-            Timeline.SetDesiredFrameRate(travel, 30);
+            Timeline.SetDesiredFrameRate(travel, Motion.Frames(30));
 
             var clock = travel.CreateClock();
             foreach (var brush in new[] { _lights[i].Halo, _lights[i].Edge })
@@ -128,7 +128,7 @@ public sealed class SunsetStreak : Effect
             AutoReverse = true,
             EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
         };
-        Timeline.SetDesiredFrameRate(travel, 30);
+        Timeline.SetDesiredFrameRate(travel, Motion.Frames(30));
         _clock = travel.CreateClock();
         _slide.ApplyAnimationClock(TranslateTransform.XProperty, _clock);
     }

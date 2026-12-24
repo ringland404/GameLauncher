@@ -10,10 +10,7 @@ public abstract class SteamStore : IDisposable
     private const string StoreItems = "https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=";
     protected const int ItemsPerRequest = 25;
 
-    protected readonly HttpClient Http;
-
-    protected SteamStore(HttpMessageHandler? handler = null) =>
-        Http = new HttpClient(handler ?? new HttpClientHandler()) { Timeout = TimeSpan.FromSeconds(20) };
+    protected readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
 
     /// <summary>Finds the store's app with the same title. A near miss is not accepted: no answer beats a wrong one.</summary>
     protected async Task<(bool Answered, string? AppId)> SearchAsync(Game game)

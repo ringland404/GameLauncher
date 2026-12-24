@@ -3,7 +3,7 @@ using System.Windows.Media;
 
 namespace GameLauncher.UI.Effects;
 
-/// <summary>Draws glinting stars. Brushes are made once per color and brightness, then shared by every frame.</summary>
+/// <summary>Draws glinting stars.</summary>
 internal static class Star
 {
     private const int Levels = 10;
@@ -12,34 +12,22 @@ internal static class Star
         Color.FromRgb(0xFF, 0x5C, 0xB8), Color.FromRgb(0x9A, 0x6B, 0xFF), Color.FromRgb(0x4A, 0x9B, 0xFF),
         Color.FromRgb(0x3D, 0xEB, 0xE0), Color.FromRgb(0xFF, 0xD0, 0x5C), Color.FromRgb(0xFF, 0x7E, 0x57),
     ];
-    private static readonly Brush[] Glows = new Brush[(Colors.Length + 1) * (Levels + 1)];
+    private static readonly Lights Lights = new([.. Colors, System.Windows.Media.Colors.White]);
 
     public static Color Pick(double random) => Colors[(int)(random * Colors.Length) % Colors.Length];
 
     /// <summary>A round glow. A color of -1 is white.</summary>
-    public static Brush Glow(int color, double brightness)
-    {
-        var level = (int)Math.Round(Math.Clamp(brightness, 0, 1) * Levels);
-        ref var brush = ref Glows[(color + 1) * (Levels + 1) + level];
-        if (brush is null)
-        {
-            var c = color < 0 ? System.Windows.Media.Colors.White : Colors[color];
-            Color At(double a) => Color.FromArgb((byte)(255 * a * level / Levels), c.R, c.G, c.B);
-            brush = new RadialGradientBrush([new(At(1), 0), new(At(0.55), 0.22), new(At(0.14), 0.6), new(At(0), 1)]);
-            brush.Freeze();
-        }
-        return brush;
-    }
-
+    public static void Glow(DrawingContext dc, int color, double brightness, Point at, double wide, double tall) =>
+        Lights.Spot(dc, color < 0 ? Colors.Length : color, brightness, at, wide, tall);
     /// <summary>A four-pointed glint: a soft glow, two crossed slivers of light and a white heart.</summary>
     public static void Draw(DrawingContext dc, Point at, double size, double random, double brightness)
     {
         if (size < 0.4 || brightness < 0.05) return;
         var color = (int)(random * Colors.Length) % Colors.Length;
-        dc.DrawEllipse(Glow(color, brightness * 0.6), null, at, size * 1.3, size * 1.3);
-        dc.DrawEllipse(Glow(color, brightness), null, at, size * 2.3, size * 0.3);
-        dc.DrawEllipse(Glow(color, brightness), null, at, size * 0.3, size * 2.3);
-        dc.DrawEllipse(Glow(-1, brightness), null, at, size * 0.5, size * 0.5);
+        Glow(dc, color, brightness * 0.6, at, size * 1.3, size * 1.3);
+        Glow(dc, color, brightness, at, size * 2.3, size * 0.3);
+        Glow(dc, color, brightness, at, size * 0.3, size * 2.3);
+        Glow(dc, -1, brightness, at, size * 0.5, size * 0.5);
     }
 }
 
@@ -86,7 +74,7 @@ public sealed class NovaBurst(double radius, double reach, int stars, int novas)
         var spread = reach * 0.8 * (1 - Math.Pow(1 - age, 3));
 
         var flash = reach * (0.3 + 0.75 * age);
-        dc.DrawEllipse(Star.Glow((int)(pick * Star.Colors.Length) % Star.Colors.Length, fade), null, at, flash, flash);
+        Star.Glow(dc, (int)(pick * Star.Colors.Length) % Star.Colors.Length, fade, at, flash, flash);
         dc.DrawEllipse(null, new Pen(new SolidColorBrush(WithAlpha(color, fade * 0.8)), 0.6 + 1.8 * fade), at, spread, spread);
 
         const int sparks = 9;
@@ -104,6 +92,15 @@ public sealed class NovaComet() : TimedEffect(30)
 {
     private const double SecondsPerPass = 5.5;
     private const int Trail = 26;
+    private static readonly GradientStopCollection TailColors = MakeTail();
+
+    private static GradientStopCollection MakeTail()
+    {
+        var stops = new GradientStopCollection(Star.Colors.Select((c, i) =>
+            new GradientStop(WithAlpha(c, i / (Star.Colors.Length - 1.0)), i / (Star.Colors.Length - 1.0))));
+        stops.Freeze();
+        return stops;
+    }
 
     protected override void Draw(DrawingContext dc, double time)
     {
@@ -118,9 +115,7 @@ public sealed class NovaComet() : TimedEffect(30)
         var to = Math.Min(w, head);
         if (to > from)
         {
-            var stops = new GradientStopCollection(Star.Colors.Select((c, i) =>
-                new GradientStop(WithAlpha(c, i / (Star.Colors.Length - 1.0)), i / (Star.Colors.Length - 1.0))));
-            var brush = new LinearGradientBrush(stops, new Point(head - tail, 0), new Point(head, 0)) { MappingMode = BrushMappingMode.Absolute };
+            var brush = new LinearGradientBrush(TailColors, new Point(head - tail, 0), new Point(head, 0)) { MappingMode = BrushMappingMode.Absolute };
             dc.DrawRectangle(brush, null, new Rect(from, middle - 1, to - from, 2));
         }
 
@@ -155,7 +150,7 @@ public sealed class NovaSky() : TimedEffect(8)
             var twinkle = 0.55 + 0.45 * Math.Sin(time * (0.6 + Random(i, 0, 4)) + i);
             var size = 0.9 + 1.7 * depth;
             if (i % 9 == 0) Star.Draw(dc, new Point(x, y), size * 1.5, Random(i, 0, 5), 0.5 * twinkle);
-            else dc.DrawEllipse(Star.Glow(i % 3 == 0 ? i % Star.Colors.Length : -1, 0.55 * twinkle), null, new Point(x, y), size, size);
+            else Star.Glow(dc, i % 3 == 0 ? i % Star.Colors.Length : -1, 0.55 * twinkle, new Point(x, y), size, size);
         }
     }
 }

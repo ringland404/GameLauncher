@@ -23,6 +23,9 @@ public abstract class Effect : FrameworkElement
         IsVisibleChanged += (_, _) => { if (IsLoaded) Update(); };
     }
 
+    /// <summary>How long <see cref="Leave"/> takes.</summary>
+    protected virtual Duration LeaveTime => FadeTime;
+
     protected abstract void Start();
     protected abstract void Stop();
 
@@ -30,7 +33,7 @@ public abstract class Effect : FrameworkElement
     public void Leave(Action done)
     {
         _leaving = true;
-        var fade = new DoubleAnimation(0, FadeTime);
+        var fade = new DoubleAnimation(0, LeaveTime);
         fade.Completed += (_, _) => done();
         BeginAnimation(OpacityProperty, fade);
     }
@@ -76,6 +79,7 @@ public abstract class Effect : FrameworkElement
 /// An effect drawn from scratch each frame as a pure function of time. Every particle's position comes from its
 /// number and the clock, so there is no list of live particles to update or leak.
 /// </summary>
+/// <param name="framesPerSecond">In performance mode. See <see cref="Motion.Frames"/>.</param>
 public abstract class TimedEffect(int framesPerSecond) : Effect
 {
     private const double Day = 86400;
@@ -88,7 +92,7 @@ public abstract class TimedEffect(int framesPerSecond) : Effect
     {
         // Starting a little way in means the effect is already in full swing when it appears.
         var time = new DoubleAnimation(20, 20 + Day, TimeSpan.FromSeconds(Day)) { RepeatBehavior = RepeatBehavior.Forever };
-        Timeline.SetDesiredFrameRate(time, framesPerSecond);
+        Timeline.SetDesiredFrameRate(time, Motion.Frames(framesPerSecond));
         _clock = time.CreateClock();
         ApplyAnimationClock(TimeProperty, _clock);
     }

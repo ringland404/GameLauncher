@@ -60,6 +60,8 @@ public sealed class Theme
 
     /// <summary>The animation around a hovered tile.</summary>
     public required Func<Effect> TileEffect { get; init; }
+    /// <summary>One on top of its cover. It gets a way to ask for the cover's picture, which is null while there is none.</summary>
+    public Func<Func<Brush?>, Effect>? TileOverlay { get; init; }
     /// <summary>The smaller one around its Play button.</summary>
     public required Func<Effect> ButtonEffect { get; init; }
     /// <summary>The one along the line under the search bar.</summary>
@@ -140,7 +142,16 @@ public static class Theming
             LineEffect = () => new ToxicTrail(),
             Backdrop = () => new ToxicHaze(),
         },
+        .. MoreThemes.All,
     ];
+
+    /// <summary>The ones the user keeps at hand, in the order they were added. To begin with, those that were there first.</summary>
+    public static List<Theme> Favorites(Settings settings)
+    {
+        var themes = Available(settings).ToDictionary(t => t.Id);
+        IEnumerable<string> wanted = settings.FavoriteThemes ?? ["sunset", "nova", "toxic", "snake", CustomTheme.Id];
+        return [.. wanted.Distinct().Where(themes.ContainsKey).Take(Settings.MostFavoriteThemes).Select(id => themes[id])];
+    }
 
     /// <summary>Built only when it is needed, since its colors are all animated.</summary>
     private static readonly Lazy<Theme> Secret = new(() =>

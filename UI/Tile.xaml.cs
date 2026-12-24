@@ -25,7 +25,7 @@ public partial class Tile : UserControl
 
     private string? _loadedCover;
     private int _loadedWidth;
-    private Effect? _glow, _playGlow;
+    private Effect? _glow, _playGlow, _overlay;
     private bool _lit;
     private double _restShade = 0.18; // As in the XAML. Darker while the game is missing.
 
@@ -133,11 +133,13 @@ public partial class Tile : UserControl
         {
             GlowHost.Children.Add(_glow = Theming.Current.TileEffect());
             PlayGlowHost.Children.Add(_playGlow = Theming.Current.ButtonEffect());
+            if (Theming.Current.TileOverlay is { } overlay) OverlayHost.Children.Add(_overlay = overlay(() => Cover.Opacity > 0.5 ? Cover.Background : null));
         }
         else
         {
             RemoveGlow(GlowHost, ref _glow);
             RemoveGlow(PlayGlowHost, ref _playGlow);
+            RemoveGlow(OverlayHost, ref _overlay);
         }
     }
 

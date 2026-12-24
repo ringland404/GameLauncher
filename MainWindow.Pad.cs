@@ -156,7 +156,11 @@ public partial class MainWindow
             Add(PadButton.Back, "Leave");
             return; // The exit button does nothing during a game.
         }
-        if (NavSettings.IsChecked == true) Add(PadButton.Back, "Back to games");
+        if (NavSettings.IsChecked == true)
+        {
+            if (SettingsPage.OnThemes) Add(PadButton.Favorite, "Favorite");
+            Add(PadButton.Back, SettingsPage.OnThemes ? "Back to settings" : "Back to games");
+        }
         else
         {
             Add(PadButton.Random, "Random game");
@@ -281,7 +285,12 @@ public partial class MainWindow
     {
         if (button == PadButton.Back)
         {
-            SwitchTo(NavAll);
+            if (!SettingsPage.CloseThemes()) SwitchTo(NavAll);
+            return;
+        }
+        if (button == PadButton.Favorite)
+        {
+            SettingsPage.ToggleFavorite();
             return;
         }
         if (Keyboard.FocusedElement is not DependencyObject focused || !SettingsPage.IsAncestorOf(focused)) SettingsPage.FocusFirst();

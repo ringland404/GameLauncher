@@ -28,6 +28,17 @@ public static class CustomTheme
     public static Theme Make(Color[] colors)
     {
         var (main, second, third) = (colors[0], colors[1], colors[2]);
+        return Build(Id, "Custom", "Your own neon colors", main, second, third, glowAt: new Point(0.66, 1.12),
+            tile: () => new SunsetGlow(radius: 12, reach: 56, secondsPerLap: 7, colors: (main, second)),
+            button: () => new SunsetGlow(radius: 19, reach: 26, secondsPerLap: 5, strength: 0.8, colors: (main, second)),
+            line: () => new SunsetStreak(main, second, third));
+    }
+
+    /// <summary>Works out every color of a theme from three, and keeps the text readable whatever they are.</summary>
+    /// <param name="glowAt">Where the light in the background comes from with OLED mode off, as shares of the window.</param>
+    internal static Theme Build(string id, string name, string description, Color main, Color second, Color third, Point glowAt,
+        Func<Effect> tile, Func<Effect> button, Func<Effect> line, Func<Effect>? backdrop = null, Func<Func<Brush?>, Effect>? overlay = null)
+    {
         string Dark(Color c, double share) => Write(Mix(Colors.Black, AtFullStrength(c), share));
         string Pale(Color c, double white, double light = 1) => Write(Mix(Colors.Black, Mix(AtFullStrength(c), Colors.White, white), light));
         string Quiet(double light) => Write(AtMost(light, Mix(AtFullStrength(main), Colors.White, 0.62)));
@@ -35,7 +46,7 @@ public static class CustomTheme
 
         return new Theme
         {
-            Id = Id, Name = "Custom", Description = "Your own neon colors", Pictures = "sunset", Tint = picture => Recolor(picture, main, second, third),
+            Id = id, Name = name, Description = description, Pictures = "sunset", Tint = picture => Recolor(picture, main, second, third),
             Brushes = Theming.Colors(
                 accent: Write(main), text: Pale(main, 0.93), softText: Pale(main, 0.7, 0.82), mutedText: Quiet(0.25), dimText: Quiet(0.155),
                 dimActive: Dark(main, 0.7), dimLine: Dark(second, 0.17), panel: Dark(second, 0.05), panelHover: Dark(second, 0.12), dialog: Dark(second, 0.045),
@@ -43,11 +54,9 @@ public static class CustomTheme
                 scrollHover: Dark(second, 0.42), cardText: Pale(main, 0.75, 0.92),
                 play: [Button(main), Button(second), Button(third)], card: [Dark(second, 0.1), Dark(second, 0.24), Dark(main, 0.33), Dark(third, 0.4)]),
             OpenBrushes = Theming.Open(new Point(0, 1), [Dark(second, 0.07), Dark(second, 0.13), Dark(second, 0.2), Dark(main, 0.25)],
-                Theming.Glow(0.66, 1.12, 0.8, 0.62, WithAlpha(third, "50"), WithAlpha(main, "2A"), WithAlpha(main, "00")),
+                Theming.Glow(glowAt.X, glowAt.Y, 0.8, 0.62, WithAlpha(third, "50"), WithAlpha(main, "2A"), WithAlpha(main, "00")),
                 mutedText: Quiet(0.4), dimText: Quiet(0.31), dimLine: Dark(second, 0.34), edge: Dark(second, 0.38)),
-            TileEffect = () => new SunsetGlow(radius: 12, reach: 56, secondsPerLap: 7, colors: (main, second)),
-            ButtonEffect = () => new SunsetGlow(radius: 19, reach: 26, secondsPerLap: 5, strength: 0.8, colors: (main, second)),
-            LineEffect = () => new SunsetStreak(main, second, third),
+            TileEffect = tile, ButtonEffect = button, LineEffect = line, Backdrop = backdrop, TileOverlay = overlay,
         };
 
         static string WithAlpha(Color c, string alpha) => $"#{alpha}{c.R:X2}{c.G:X2}{c.B:X2}";

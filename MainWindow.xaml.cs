@@ -65,7 +65,24 @@ public partial class MainWindow : Window
             TrySave();
             UseTheme(Theming.Current);
         };
-        SettingsPage.StartupFailed += ShowNotice;
+        SettingsPage.OpenAsChanged += how =>
+        {
+            _store.Settings.OpenAs = how;
+            TrySave();
+        };
+        SettingsPage.SmoothAnimationsChanged += on =>
+        {
+            _store.Settings.SmoothAnimations = on;
+            TrySave();
+            UseTheme(Theming.Current); // Starts its animations again at the new speed.
+        };
+        SettingsPage.NoticeRequested += ShowNotice;
+        SettingsPage.PageChanged += ShowHints;
+        SettingsPage.FavoriteThemesChanged += themes =>
+        {
+            _store.Settings.FavoriteThemes = themes;
+            TrySave();
+        };
         StartCategories();
         StartExtras();
         SettingsPage.DeleteKeyRequested += DeleteKey;
@@ -78,7 +95,7 @@ public partial class MainWindow : Window
             if (levels < SecretLevels || _store.Settings.SnakeThemeUnlocked) return;
             _store.Settings.SnakeThemeUnlocked = true;
             TrySave();
-            ShowNotice($"{SecretLevels} levels! You unlocked a secret theme. It's waiting in Settings.");
+            ShowNotice($"{SecretLevels} levels! You unlocked a secret theme. It's waiting in Settings, under All themes.");
         };
         SnakePage.NewBest += best =>
         {
@@ -94,7 +111,12 @@ public partial class MainWindow : Window
             ShowNotice($"{game.Name} is back in your library.");
         };
 
-        Loaded += (_, _) => { ShowGames(); Rescan(); };
+        Loaded += (_, _) =>
+        {
+            OnStateChanged(); // Windows doesn't report a change if it opens maximized.
+            ShowGames();
+            Rescan();
+        };
         Activated += (_, _) => { NoteInput(); UpdateMotion(); };
         Deactivated += (_, _) => { UnlightTiles(); SnakePage.Pause(); UpdateMotion(); };
         StateChanged += (_, _) => OnStateChanged();
@@ -293,6 +315,7 @@ public partial class MainWindow : Window
     private void UseTheme(Theme theme)
     {
         var oled = _store.Settings.OledMode;
+        Motion.Smooth = _store.Settings.SmoothAnimations;
         Theming.Apply(theme, oled);
         GroundGlow.Visibility = oled ? Visibility.Collapsed : Visibility.Visible;
         // Tiles fade out under the search bar. On black a black strip does that for free, but on a picture they have to turn see-through.
@@ -347,25 +370,22 @@ public partial class MainWindow : Window
         foreach (var status in Statuses) AddFilter("Only " + status.ToString().ToLowerInvariant(), status);
         menu.IsOpen = true;
 
-        void AddFilter(string text, GameStatus status)
-        {
-            var item = new MenuItem { Header = text, IsChecked = _onlyStatus == status };
-            item.Click += (_, _) => ShowOnly(status);
-            menu.Items.Add(item);
-        }
+        void AddFilter(string text, GameStatus status) => menu.Items.Add(NewItem(text, () => ShowOnly(status), ticked: _onlyStatus == status));
 
-        void Add(string text, SortOrder order)
+        void Add(string text, SortOrder order) => menu.Items.Add(NewItem(text, () =>
         {
-            var item = new MenuItem { Header = text, IsChecked = _store.Settings.Sort == order };
-            item.Click += (_, _) =>
-            {
-                _store.Settings.Sort = order;
-                ShowSortOrder();
-                SaveAndShow();
-                Scroller.ScrollToTop();
-            };
-            menu.Items.Add(item);
-        }
+            _store.Settings.Sort = order;
+            SaveAndShow();
+            Scroller.ScrollToTop();
+        }, ticked: _store.Settings.Sort == order));
+    }
+
+    private static MenuItem NewItem(string text, Action action, bool ticked = false)
+    {
+        var item = new MenuItem { Header = new TextBlock { Text = text }, IsChecked = ticked }; // Plain text would lose the underscores in a profile's name.
+        AutomationProperties.SetName(item, text);
+        item.Click += (_, _) => action();
+        return item;
     }
 
     private Tile TileFor(Game game)
@@ -482,6 +502,7 @@ public partial class MainWindow : Window
     /// <summary>Starts without showing the window. The library loads when it is first opened.</summary>
     public void StartInTray()
     {
+        ApplyTemplate(); // Without content its frame would stay half finished, and Theater couldn't take it off later.
         new WindowInteropHelper(this).EnsureHandle(); // The icon needs a window to report clicks to, even a hidden one.
         _tray!.Show();
         if (!_tray.Visible)
@@ -502,12 +523,28 @@ public partial class MainWindow : Window
         Dispatcher.BeginInvoke(GameRunner.ReleaseMemory, DispatcherPriority.ApplicationIdle);
     }
 
+    /// <summary>Shows the window for the first time, the way the user likes it.</summary>
+    public void Open()
+    {
+        TakeChosenSize();
+        Show();
+    }
+
+    /// <summary>Done before the window shows, so it doesn't jump from one size to another.</summary>
+    private void TakeChosenSize()
+    {
+        if (_store.Settings.OpenAs == OpenAs.Theater) SetBig(true);
+        else if (_store.Settings.OpenAs == OpenAs.Maximized && !_big) WindowState = WindowState.Maximized;
+    }
+
     /// <summary>Brings the window back from the tray, or to the front.</summary>
     public void Restore()
     {
         var wasHidden = !IsVisible;
+        if (wasHidden) TakeChosenSize();
         Show();
-        if (WindowState == WindowState.Minimized) WindowState = _big ? WindowState.Maximized : WindowState.Normal;
+        if (WindowState == WindowState.Minimized)
+            WindowState = _big || _store.Settings.OpenAs == OpenAs.Maximized ? WindowState.Maximized : WindowState.Normal;
         Activate();
         _tray?.Hide();
         NoteInput();
@@ -562,9 +599,7 @@ public partial class MainWindow : Window
 
         MenuItem Add(string text, Action action, MenuItem? group = null)
         {
-            var item = new MenuItem { Header = new TextBlock { Text = text } }; // Plain text would lose the underscores in a profile's name.
-            AutomationProperties.SetName(item, text);
-            item.Click += (_, _) => action();
+            var item = NewItem(text, action);
             (group?.Items ?? items).Add(item);
             return item;
         }
@@ -970,6 +1005,7 @@ public partial class MainWindow : Window
             Search.Clear();
             e.Handled = true;
         }
+        else if (e.Key == Key.Escape && NavSettings.IsChecked == true && SettingsPage.CloseThemes()) e.Handled = true;
         else if (e.Key == Key.Escape && _big)
         {
             SetBig(false);

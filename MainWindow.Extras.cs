@@ -69,9 +69,7 @@ public partial class MainWindow
         };
         foreach (var (text, way) in WaysToPlay(game))
         {
-            var item = new MenuItem { Header = text };
-            item.Click += (_, _) => Play(game, way);
-            menu.Items.Add(item);
+            menu.Items.Add(NewItem(text, () => Play(game, way)));
         }
         menu.Opened += (_, _) => { if (!byMouse) ((MenuItem)menu.Items[0]!).Focus(); };
         Dispatcher.BeginInvoke(() => menu.IsOpen = true, DispatcherPriority.Input);
@@ -105,16 +103,11 @@ public partial class MainWindow
         Add("None", GameStatus.None);
         foreach (var status in Statuses) Add(status.ToString(), status);
 
-        void Add(string text, GameStatus status)
+        void Add(string text, GameStatus status) => menu.Items.Add(NewItem(text, () =>
         {
-            var item = new MenuItem { Header = text, IsChecked = game.Status == status };
-            item.Click += (_, _) =>
-            {
-                game.Status = status;
-                SaveAndShow();
-            };
-            menu.Items.Add(item);
-        }
+            game.Status = status;
+            SaveAndShow();
+        }, ticked: game.Status == status));
     }
 
     private void ShowOnly(GameStatus status)

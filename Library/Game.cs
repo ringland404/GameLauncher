@@ -79,6 +79,8 @@ public sealed class Game
     [JsonIgnore] public string SearchKey => _searchKey ??= Names.SearchKey(Name);
 }
 
+public enum OpenAs { Window, Maximized, Theater }
+
 public sealed class Settings
 {
     /// <summary>Checked for new games at every start. Empty for none, which is how a new library begins.</summary>
@@ -90,10 +92,17 @@ public sealed class Settings
     /// <summary>Earned by completing enough levels in one game of snake.</summary>
     public bool SnakeThemeUnlocked { get; set; }
     public string Theme { get; set; } = "sunset";
+    /// <summary>The themes on the first settings page, at most <see cref="MostFavoriteThemes"/>. Null until the user changes them.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<string>? FavoriteThemes { get; set; }
+    public const int MostFavoriteThemes = 4;
     /// <summary>Pure black behind everything. When off, each theme has a background of its own.</summary>
     public bool OledMode { get; set; } = true;
     /// <summary>The three colors of the user's own theme, like "#FF2D95". Null until they make one.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<string>? CustomColors { get; set; }
+    /// <summary>How the window looks each time the launcher opens.</summary>
+    public OpenAs OpenAs { get; set; }
+    /// <summary>Quality instead of performance: animations get more frames, which takes more of the processor.</summary>
+    public bool SmoothAnimations { get; set; }
     /// <summary>The rocket truck, when a game starts.</summary>
     public bool LaunchAnimation { get; set; } = true;
     /// <summary>Offers notes in the right-click menu. Notes are kept when this is off.</summary>

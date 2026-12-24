@@ -15,9 +15,10 @@ A lightweight Windows launcher that puts your installed games in one neon grid. 
 - **Save backups.** Right-click a game to copy its saves into a dated .zip in a folder you choose. Earlier backups are never replaced.
 - **Status and notes.** Mark games as playing, finished, backlog or dropped, filter by that, and keep a note for each game.
 - **Tidying up.** See how much disk space each game takes, and find games again when their files have moved.
-- **Themes.** Sunset, Nova and Toxic, each with its own animations, or make your own from three colors. Rumor has it there is one more.
+- **Themes.** Twelve to choose from, from Sunset and Nova to Inferno, Frost and Glitch, each with its own animations. Keep up to four favorites at hand, or make your own from three colors. Rumor has it there is one more.
 - **OLED mode.** On by default. Turn it off to give each theme a background of its own.
-- **Theater.** A full-screen mode for the couch.
+- **Theater.** A full-screen mode for the couch. The launcher can open in it every time, or maximized.
+- **Performance or quality.** Keep animations light on the battery, or give them more frames.
 - **Controllers.** Xbox controllers, DualShock 4 and DualSense, over USB or Bluetooth.
 - **Stays out of the way.** Hides in the tray while you play, and lists your last five games there.
 

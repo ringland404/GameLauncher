@@ -14,7 +14,6 @@ public partial class GridDbWindow : Window
     private const int MaxMatches = 6;
     private const double ThumbnailWidth = 146;
 
-    private readonly string _gameName;
     private readonly SemaphoreSlim _downloads = new(6);
     private GridDb? _api;
     private CancellationTokenSource _current = new();
@@ -29,7 +28,6 @@ public partial class GridDbWindow : Window
     public GridDbWindow(string gameName)
     {
         InitializeComponent();
-        _gameName = gameName;
         Heading.Text = $"Covers for {gameName}";
         Query.Text = gameName;
         SourceInitialized += (_, _) => DarkFrame.Apply(this);
