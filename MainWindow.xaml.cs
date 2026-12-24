@@ -428,7 +428,7 @@ public partial class MainWindow : Window
             NavRecent.IsChecked == true ? "Games you play will show up here." :
             OpenCategory is { } category && _store.Games.Any()
                 ? (_sorting ? "Sorting your games…" : $"Nothing in {category} yet. Right-click a game and choose “Categories…” to put it here.") :
-            $"No games here yet. Use “Add a game” to find the ones you have in Steam, Epic Games, GOG, Xbox, Ubisoft, Battle.net or a folder.";
+            $"No games here yet. Use “Add a game” to find the ones you have in Steam, Epic Games, GOG, Xbox, Ubisoft, Battle.net, the EA app, itch.io or a folder.";
     }
 
     // ---- Playing --------------------------------------------------------------------------------

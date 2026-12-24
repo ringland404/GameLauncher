@@ -14,13 +14,15 @@ namespace GameLauncher.Library;
 /// </summary>
 public static class Stores
 {
-    public static readonly GameSource[] All = [GameSource.Steam, GameSource.Epic, GameSource.Gog, GameSource.Xbox, GameSource.Ubisoft, GameSource.BattleNet];
+    public static readonly GameSource[] All = [GameSource.Steam, GameSource.Epic, GameSource.Gog, GameSource.Xbox, GameSource.Ubisoft, GameSource.BattleNet, GameSource.Ea, GameSource.Itch];
 
     public static string NameOf(GameSource store) => store switch
     {
         GameSource.Epic => "Epic Games",
         GameSource.Gog => "GOG",
         GameSource.BattleNet => "Battle.net",
+        GameSource.Ea => "EA app",
+        GameSource.Itch => "itch.io",
         _ => store.ToString(),
     };
 
@@ -34,6 +36,8 @@ public static class Stores
         GameSource.Xbox => Xbox(DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady).Select(d => d.Name)),
         GameSource.Ubisoft => Ubisoft(),
         GameSource.BattleNet => BattleNet.Find(),
+        GameSource.Ea => EaApp.Find(),
+        GameSource.Itch => Itch.Find(),
         _ => null,
     };
 
@@ -243,5 +247,5 @@ public static class Stores
         return games;
     }
 
-    private static string Clean(string name) => name.Replace("™", "").Replace("®", "").Replace("©", "").Trim();
+    internal static string Clean(string name) => name.Replace("™", "").Replace("®", "").Replace("©", "").Trim();
 }

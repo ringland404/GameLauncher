@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace GameLauncher.Library;
 
-public enum GameSource { Steam, Folder, Manual, Epic, Gog, Xbox, Ubisoft, BattleNet }
+public enum GameSource { Steam, Folder, Manual, Epic, Gog, Xbox, Ubisoft, BattleNet, Ea, Itch }
 public enum SortOrder { Name, PlayTime }
 
 /// <summary>One game, as shown in the grid and as saved in library.json.</summary>

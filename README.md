@@ -6,7 +6,7 @@ A lightweight Windows launcher that puts your installed games in one neon grid. 
 
 ## Features
 
-- **Your games in one place.** Finds installed games from Steam, Epic Games, GOG, the Xbox app, Ubisoft Connect and Battle.net, or from any folder. You choose what to add, and it skips duplicates.
+- **Your games in one place.** Finds installed games from Steam, Epic Games, GOG, the Xbox app, Ubisoft Connect, Battle.net, the EA app and itch.io, or from any folder. You choose what to add, and it skips duplicates.
 - **Emulators.** Add a ROM, or a whole folder of them, and each game gets its own tile that opens straight in the emulator you choose.
 - **Covers.** Uses Steam's own covers, looks up missing ones, and can search [SteamGridDB](https://www.steamgriddb.com) with your own free key. You can also use any picture.
 - **Play time, favorites and search.** Sort by name or time played, or let it pick a random game.
@@ -79,9 +79,10 @@ This puts a single `GameLauncher.exe` next to the project file. For development,
 - Older Microsoft Store games outside an `XboxGames` folder aren't found.
 - World of Warcraft Classic and test versions of Battle.net games can't be started directly. The launcher opens their page in Battle.net, where you press Play.
 - Epic, Xbox, Ubisoft and Battle.net start their games themselves, so launch options for those can only open another program first or use a mod profile.
+- EA games open the EA app themselves when they need it. Games on itch.io that are made for a browser open in the itch app.
 - RetroArch needs a core for the type of game installed. The launcher picks a common one for each console, and can't do so for disc images such as .iso and .chd.
 - Folder scans leave out .iso, .bin, .zip and similar files, since they could be anything. Add those one at a time.
 - There is no button to restore a save backup. Open the .zip and copy the files back yourself.
 - With Steam running, its desktop controller layout may move the mouse at the same time. You can turn that off in Steam's controller settings.
 
-Not affiliated with Valve, Epic Games, GOG, Microsoft, Sony, Ubisoft, Blizzard or SteamGridDB. Their names belong to them.
+Not affiliated with Valve, Epic Games, GOG, Microsoft, Sony, Ubisoft, Blizzard, Electronic Arts, itch.io or SteamGridDB. Their names belong to them.
