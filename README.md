@@ -22,6 +22,8 @@ A lightweight Windows launcher that puts your installed games in one neon grid. 
 - **Controllers.** Xbox controllers, DualShock 4 and DualSense, over USB or Bluetooth.
 - **Stays out of the way.** Hides in the tray while you play, and lists your last five games there.
 
+![Six of the themes](docs/themes.png)
+
 ![Theater](docs/theater.png)
 
 ## Install
