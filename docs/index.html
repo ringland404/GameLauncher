@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" data-look="sunset">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Launcher for Windows</title>
+<meta name="description" content="A lightweight Windows launcher that puts your installed games in one neon grid. Steam, Epic Games, GOG, Xbox, Ubisoft Connect, Battle.net, the EA app, itch.io and emulators, with controller support and no account.">
+<meta property="og:title" content="Game Launcher">
+<meta property="og:description" content="All your installed games in one neon grid.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band top">
+  <a class="brand" href="#top"><img data-logo src="img/logo-sunset.png" alt="" width="44" height="44">Game Launcher</a>
+  <nav aria-label="Main">
+    <a href="#features">Features</a>
+    <a href="#themes">Themes</a>
+    <a href="#couch">Controllers</a>
+    <a href="https://github.com/ringland404/GameLauncher">GitHub</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="band hero">
+    <div class="pitch">
+      <h1>All your installed games in one neon grid</h1>
+      <div class="get">
+        <p>A lightweight launcher for Windows. Pure black for OLED screens, and close to no CPU use when idle or in the tray.</p>
+        <a class="neon" href="#download">Download for Windows</a>
+      </div>
+    </div>
+
+    <div class="window" id="demo" role="group" aria-label="Interactive demo of the launcher">
+      <div class="side">
+        <img data-logo src="img/logo-sunset.png" alt="" width="88" height="88">
+        <div class="tabs">
+          <button type="button" data-tab="all" aria-pressed="true">All</button>
+          <button type="button" data-tab="fav" aria-pressed="false">Favorites</button>
+          <button type="button" data-tab="recent" aria-pressed="false">Recent</button>
+        </div>
+        <button type="button" class="random" id="random">Random game</button>
+      </div>
+      <div class="main">
+        <div class="search">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="7" cy="7" r="5.5"/><path d="m11 11 4 4"/></svg>
+          <input id="search" type="search" placeholder="Search 10 games" aria-label="Search the demo games" autocomplete="off">
+          <i class="streak" aria-hidden="true"></i>
+        </div>
+        <div class="tiles" id="tiles"><canvas id="glow" aria-hidden="true"></canvas><canvas id="over" aria-hidden="true"></canvas></div>
+        <p class="none" id="none" hidden>No games match that search.</p>
+      </div>
+    </div>
+    <div class="under">
+      <p id="status" role="status">Try it: pick a game and press Play. These games are made up.</p>
+      <button type="button" id="oled" aria-pressed="true">OLED mode</button>
+      <div class="looks" role="group" aria-label="Theme">
+        <button type="button" data-set="sunset">Sunset</button>
+        <button type="button" data-set="nova">Nova</button>
+        <button type="button" data-set="toxic">Toxic</button>
+        <button type="button" data-set="inferno">Inferno</button>
+        <button type="button" data-set="tempest">Tempest</button>
+        <button type="button" data-set="zone">Zone</button>
+        <button type="button" data-set="frost">Frost</button>
+        <button type="button" data-set="abyss">Abyss</button>
+        <button type="button" data-set="glitch">Glitch</button>
+        <button type="button" data-set="terminal">Terminal</button>
+        <button type="button" data-set="bloodmoon">Blood Moon</button>
+        <button type="button" data-set="goldrush">Gold Rush</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="features">
+    <h2>It finds the games you already have</h2>
+    <p class="lead">Point it at a store or a folder and choose what to add. Duplicates are skipped.</p>
+    <ul class="stores">
+      <li>Steam</li><li>Epic Games</li><li>GOG</li><li>Xbox app</li><li>Ubisoft Connect</li><li>Battle.net</li><li>EA app</li><li>itch.io</li><li>Any folder</li>
+    </ul>
+    <dl class="facts">
+      <div><dt>Covers, sorted out</dt><dd>Uses Steam’s own covers and looks up missing ones. Search SteamGridDB with your own free key, or use any picture you like.</dd></div>
+      <div><dt>Play time and favorites</dt><dd>Sort by name or by hours played, keep favorites close, and just start typing to search.</dd></div>
+      <div><dt>Can’t decide?</dt><dd>Let it pick a random game for you.</dd></div>
+      <div><dt>Out of the way</dt><dd>It hides in the tray while you play, with your last five games one click away.</dd></div>
+    </dl>
+  </section>
+
+  <section id="themes">
+    <div class="band head">
+      <h2>Twelve themes, each with its own animations</h2>
+      <p class="lead">Pick one and this whole page changes with it. In the launcher you can keep up to four favorites at hand, or make your own from three colors. Rumor has it there is one more.</p>
+    </div>
+    <div class="worlds">
+      <button type="button" data-set="sunset" class="sunset"><img src="img/logo-sunset.png" alt="" width="264" height="264"><b>Sunset</b><span>Hot pink and purple neon</span></button>
+      <button type="button" data-set="nova" class="nova"><img src="img/logo-nova.png" alt="" width="264" height="264"><b>Nova</b><span>Deep space and bursting stars</span></button>
+      <button type="button" data-set="toxic" class="toxic"><img src="img/logo-toxic.png" alt="" width="264" height="264"><b>Toxic</b><span>Acid greens and drifting smoke</span></button>
+      <button type="button" data-set="inferno" class="inferno"><img src="img/logo-inferno.png" alt="" width="264" height="264"><b>Inferno</b><span>Embers and licking flames</span></button>
+      <button type="button" data-set="tempest" class="tempest"><img src="img/logo-tempest.png" alt="" width="264" height="264"><b>Tempest</b><span>Lightning over dim rain</span></button>
+      <button type="button" data-set="zone" class="zone"><img src="img/logo-zone.png" alt="" width="264" height="264"><b>Zone</b><span>Burnt sky, storm and anomalies</span></button>
+      <button type="button" data-set="frost" class="frost"><img src="img/logo-frost.png" alt="" width="264" height="264"><b>Frost</b><span>Ice crystals and light snow</span></button>
+      <button type="button" data-set="abyss" class="abyss"><img src="img/logo-abyss.png" alt="" width="264" height="264"><b>Abyss</b><span>Glowing life in deep water</span></button>
+      <button type="button" data-set="glitch" class="glitch"><img src="img/logo-glitch.png" alt="" width="264" height="264"><b>Glitch</b><span>A signal coming apart</span></button>
+      <button type="button" data-set="terminal" class="terminal"><img src="img/logo-terminal.png" alt="" width="264" height="264"><b>Terminal</b><span>Binary code, always falling</span></button>
+      <button type="button" data-set="bloodmoon" class="bloodmoon"><img src="img/logo-bloodmoon.png" alt="" width="264" height="264"><b>Blood Moon</b><span>Red mist and restless bats</span></button>
+      <button type="button" data-set="goldrush" class="goldrush"><img src="img/logo-goldrush.png" alt="" width="264" height="264"><b>Gold Rush</b><span>Coins, glints and jackpots</span></button>
+    </div>
+  </section>
+
+  <section class="band couch" id="couch">
+    <div>
+      <h2>Take it to the couch</h2>
+      <p class="lead">Theater mode fills the screen and puts everything on your controller. Works with Xbox controllers, DualShock 4 and DualSense, over USB or Bluetooth.</p>
+    </div>
+    <img class="shot" src="theater.png" width="1280" height="800" alt="Theater mode: a full-screen grid of games with controller button hints along the bottom">
+  </section>
+
+  <section class="band more" id="more">
+    <h2>Set it up your way</h2>
+    <p class="lead">Extras that stay out of sight until you want them.</p>
+    <dl class="facts">
+      <div><dt>Emulators</dt><dd>Add a ROM or a whole folder. Each game gets its own tile that opens in the emulator you choose.</dd></div>
+      <div><dt>Categories</dt><dd>Optional tabs for shooters, simulation, emulation and more, or make your own. Sort automatically or by hand.</dd></div>
+      <div><dt>Launch options and mods</dt><dd>Add extra arguments, run a game as administrator, or start it through a tool like Mod Organizer 2.</dd></div>
+      <div><dt>Save backups</dt><dd>Copy a game’s saves into a dated .zip. Earlier backups are never replaced.</dd></div>
+      <div><dt>Status and notes</dt><dd>Mark games as playing, finished, backlog or dropped, and keep a note for each.</dd></div>
+      <div><dt>Disk space</dt><dd>See which games take up the most room, and find games again when their files have moved.</dd></div>
+      <div><dt>OLED care</dt><dd>Pure black by default, and it can dim itself when idle. Turn OLED mode off to give each theme its own background.</dd></div>
+      <div><dt>Opens how you like</dt><dd>In a window, maximized, or straight into Theater every time.</dd></div>
+      <div><dt>Animations</dt><dd>Go easy on the battery, smoother, or off. The rocket launch has its own switch.</dd></div>
+    </dl>
+  </section>
+
+  <section class="band download" id="download">
+    <img data-logo src="img/logo-sunset.png" alt="" width="268" height="268">
+    <div>
+      <h2>Get Game Launcher</h2>
+      <ol>
+        <li>Install the <a href="https://dotnet.microsoft.com/download/dotnet/11.0">.NET 11 Desktop Runtime</a> (x64).</li>
+        <li>Download <code>GameLauncher.exe</code> and run it.</li>
+        <li>Select <strong>Add a game</strong> and pick a store or folder.</li>
+      </ol>
+      <a class="neon" href="https://github.com/ringland404/GameLauncher/releases/latest/download/GameLauncher.exe">Download GameLauncher.exe</a>
+      <p class="fine">The program isn’t signed, so Windows may show a SmartScreen warning the first time. <a href="https://github.com/ringland404/GameLauncher/releases">All releases</a></p>
+      <p class="fine">Updating from an older version? Exit the launcher from its tray icon first. Your games and settings carry over.</p>
+    </div>
+    <div class="private">
+      <h3>No account, no tracking</h3>
+      <p>Your library is saved on your PC. When a game has no cover, its name is sent to Steam’s public store search to find one. Automatic category sorting, if you turn it on, looks games up there too. SteamGridDB is contacted only when you search it.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <p><a href="https://github.com/ringland404/GameLauncher">Source on GitHub</a></p>
+  <p>Not affiliated with Valve, Epic Games, GOG, Microsoft, Sony, Ubisoft, Blizzard, Electronic Arts, itch.io or SteamGridDB. Their names belong to them.</p>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>
